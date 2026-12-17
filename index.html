@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Advent Calendar Songs</title>
+<title>24 Songs</title>
 <style>
-/* A single-song advent calendar: 24 ornaments hanging from a pine garland.
+/* 24 Songs, a single-song advent calendar: 24 ornaments hanging from a pine garland.
    One song behind each door, December 1 to 24. Self-contained page: all CSS,
    JS and data are inline. YouTube embeds need http, see the banner shown on
    file://. Test hooks: ?d=2026-12-24 pretends today is that date, ?peek=1
@@ -18,16 +18,30 @@ a{color:var(--link)}
 :focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:8px}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .wrap{position:relative;z-index:2;max-width:1080px;margin:0 auto;padding:8px clamp(16px,4vw,36px) 70px}
-.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:16px 0 4px}
-h1{margin:0;font-weight:400;font-style:italic;font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;font-size:clamp(2.1rem,6vw,3.6rem);line-height:1.05}
-.sub{margin:8px 0 0;color:var(--dim);max-width:52ch}
-.preview{display:inline-block;margin:14px 0 0;padding:6px 14px;border:1px solid var(--amber);border-radius:999px;color:var(--amber);font-size:.92rem}
+.head{margin:clamp(20px,5vw,46px) 0 4px;text-align:center}
+h1{margin:0;font-weight:400;font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;font-size:clamp(2.5rem,10vw,5rem);line-height:1;letter-spacing:-.01em}
+h1 em{color:var(--amber);font-style:italic}
+.sub{margin:16px auto 0;color:var(--dim);font:italic clamp(1.05rem,3.6vw,1.25rem)/1.5 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;max-width:44ch}
 [hidden]{display:none}
-.tools{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:18px 0 4px;font-size:.95rem}
-.tools label{display:inline-flex;gap:8px;align-items:center;cursor:pointer}
-.tools input{accent-color:var(--amber);width:1.05rem;height:1.05rem}
-.status{margin:6px 0 8px;font-size:1rem}
+.status{margin:22px 0 0;display:flex;flex-direction:column;align-items:center;gap:9px}
+.status .today{font:italic 1.5rem/1 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:var(--amber)}
+.status .dots{display:flex;gap:4px}
+.status .dots i{width:8px;height:8px;border-radius:50%;border:1px solid rgba(255,255,255,.3)}
+.status .dots i.avail{border-color:var(--amber)}
+.status .dots i.open{background:var(--amber);border-color:var(--amber);box-shadow:0 0 6px rgba(255,196,107,.6)}
+.status .tally{color:var(--dim);font-size:.88rem}
+.status .next{color:var(--ink);font-size:.9rem;font-style:italic;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+.foot{margin:34px 0 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;color:var(--dim);font-size:.88rem}
+.foot label{display:inline-flex;gap:8px;align-items:center;cursor:pointer}
+.foot input{accent-color:var(--amber);width:1rem;height:1rem}
+.foot .key{flex:1 1 280px}
+.foot button{border:0;background:none;color:var(--link);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
 /* The garland the ornaments hang from */
+.lights{position:relative;z-index:1;height:34px;margin:0 calc(-1 * clamp(16px,4vw,36px)) -20px;background:
+  radial-gradient(circle at 12px 18px,#ffc561 0 4px,transparent 5px) 0 0/48px 34px,
+  radial-gradient(circle at 36px 22px,#d4486e 0 4px,transparent 5px) 0 0/48px 34px,
+  radial-gradient(circle at 24px 14px,#8fe0c3 0 3.5px,transparent 4.5px) 0 0/48px 34px;
+  filter:drop-shadow(0 0 5px #ffc56199)}
 .garland{position:relative;height:22px;margin-top:14px;background:
   radial-gradient(26px 13px at 13px 22px,#2c5a44 0 12px,transparent 13px) 0 0/52px 22px repeat-x,
   radial-gradient(26px 11px at 39px 22px,#1e4633 0 10px,transparent 11px) 0 0/52px 22px repeat-x;
@@ -41,7 +55,7 @@ h1{margin:0;font-weight:400;font-style:italic;font-family:"Iowan Old Style","Pal
 .cell:nth-child(3n){padding-top:22px}
 .orn{position:relative;border:0;background:none;padding:34px 0 0;cursor:pointer;color:inherit;font:inherit}
 .orn .thread{position:absolute;left:50%;top:0;width:2px;height:34px;background:linear-gradient(#6b5a33,#8a7442)}
-.orn .ball{position:relative;display:grid;place-items:center;width:clamp(58px,14vw,84px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 28%,#3f7a5f,#1d4a37 62%,#123427);box-shadow:inset 0 -8px 14px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.35);color:var(--snow);font:italic 700 clamp(1.15rem,3vw,1.6rem)/1 Georgia,serif;transition:box-shadow .5s,background .5s}
+.orn .ball{position:relative;display:grid;place-items:center;width:clamp(70px,17vw,104px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 28%,#3f7a5f,#1d4a37 62%,#123427);box-shadow:inset 0 -8px 14px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.35);color:var(--snow);font:italic 700 clamp(1.3rem,3.4vw,1.9rem)/1 Georgia,serif;transition:box-shadow .5s,background .5s}
 .orn .ball::before{content:"";position:absolute;top:-7px;left:50%;transform:translateX(-50%);width:14px;height:12px;border-radius:4px 4px 0 0;background:#8a7442}
 .orn:hover .ball,.orn:focus-visible .ball{background:radial-gradient(circle at 34% 28%,#4e9170,#22604a 62%,#17452f)}
 .orn.ready .ball{background:radial-gradient(circle at 34% 28%,#e8bd6d,#c99340 60%,#8a5c22);color:#2a1a05;box-shadow:inset 0 -8px 14px rgba(90,50,0,.4),0 0 20px 3px rgba(255,196,107,.4)}
@@ -51,8 +65,9 @@ h1{margin:0;font-weight:400;font-style:italic;font-family:"Iowan Old Style","Pal
 .orn.today .ball{outline:3px solid var(--snow);outline-offset:4px}
 .orn.locked{cursor:default}
 .orn.locked .ball{background:radial-gradient(circle at 34% 28%,#28493b,#16302a 62%,#0d221c);color:#8fa298;box-shadow:inset 0 -8px 14px rgba(0,0,0,.4)}
+@keyframes swing{0%{transform:rotate(0)}22%{transform:rotate(8deg)}50%{transform:rotate(-6deg)}76%{transform:rotate(2.5deg)}100%{transform:rotate(0)}}
+.orn.swing{transform-origin:50% 0;animation:swing .42s ease-in-out}
 @keyframes glow{0%,100%{box-shadow:inset 0 -8px 14px rgba(90,50,0,.4),0 0 12px 2px rgba(255,196,107,.3)}50%{box-shadow:inset 0 -8px 14px rgba(90,50,0,.4),0 0 30px 8px rgba(255,196,107,.62)}}
-.legend{margin:26px 0 0;color:var(--dim);font-size:.93rem;max-width:64ch}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;background:#041612;color:var(--snow);border:1px solid rgba(255,255,255,.3);padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s}
 .toast.on{opacity:1}
 /* The banner the page shows when opened straight from disk */
@@ -70,13 +85,61 @@ dialog::backdrop{background:rgba(2,12,9,.74)}
 .sheet .line{margin:0 0 14px;font-style:italic;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:1.04rem;color:var(--amber)}
 .sheet .player{margin:14px 0 6px}
 .sheet .player iframe{width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:12px;display:block}
-/* Minimized player: the dialog shrinks to a corner card. The iframe is never
+/* Minimized player: the dialog becomes a bar along the bottom edge. The iframe is never
    moved or recreated, so the song keeps playing where it is. */
-dialog.mini{z-index:15;position:fixed;left:auto;right:14px;bottom:14px;top:auto;transform:none;width:min(360px,92vw);max-width:min(360px,92vw);max-height:none;border-radius:16px}
+dialog.mini{z-index:15;position:fixed;inset:auto 0 0 0;margin:0 auto;transform:none;width:min(720px,100%);max-width:none;max-height:none;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.5)}
 dialog.mini::backdrop{background:rgba(2,12,9,.25)}
-dialog.mini .sheet{padding:14px 16px}
-dialog.mini .meta,dialog.mini .line,dialog.mini .links,dialog.mini .fallback,dialog.mini .hint,dialog.mini #dCard,dialog.mini #dCardMsg{display:none}
-@media (max-width:560px){dialog.mini{left:8px;right:8px;bottom:8px;width:auto;max-width:none}}
+dialog.mini .doorline,dialog.mini .meta,dialog.mini .line,dialog.mini .links,dialog.mini .fallback,dialog.mini .hint,dialog.mini .acts{display:none}
+.bcover{aspect-ratio:16/9;border-radius:12px;margin:8px 0 6px;background:linear-gradient(160deg,#2c4a6e,#6a8fb3 55%,#e6d6b4) center/cover}
+.bnote{margin:6px 0 0;color:var(--dim);font-size:.9rem;text-align:center}
+.pill.warmpill{background:var(--amber);border-color:var(--amber);color:#26170a;padding:10px 20px}
+.pill.warmpill:hover{background:var(--amberlit)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body.has-mini .wrap{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+.acts{margin:14px 0 0;text-align:center}
+.close.minb{right:56px}
+.minb .i-max{display:none}
+dialog.mini .minb .i-min{display:none}
+dialog.mini .minb .i-max{display:block}
+.minb svg{display:block;margin:auto}
+.sheet h2{padding-right:92px}
+.miniartist{display:none;margin:0;color:var(--dim);font-size:.9rem}
+.sheet label{font-size:.95rem;font-weight:600}
+.sheet .opt{font-weight:400;color:var(--dim)}
+.sheet textarea,.sheet input[type=text]{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.35);border-radius:12px;color:inherit;padding:9px 12px;font:inherit;resize:vertical}
+.count{margin:4px 0 8px;font-size:.85rem;color:var(--dim)}
+.pcsheet{display:flex;flex-direction:column;gap:2px}
+.pcsheet h2{margin:0}
+.pcsheet .meta{margin:0 0 10px}
+.pcsheet input[type=text]{margin:0 0 8px}
+.pcframe{width:100%;aspect-ratio:3/2.2;border:0;border-radius:12px;margin:6px 0;background:#1a2f4f}
+.pcbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0 2px}
+.pcbtns .pill{padding:10px 20px}
+.pcfoot{text-align:center;margin:6px 0 0}
+#pcLink{margin:6px 0 0}
+dialog#cardDlg{max-width:min(560px,94vw)}
+/* The minimized player is always a bar along the bottom edge, clear of the home indicator */
+dialog.mini .sheet{display:grid;grid-template-columns:clamp(124px,26vw,190px) 1fr;gap:2px 14px;align-items:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+dialog.mini .sheet .player{grid-row:1/3;margin:0}
+dialog.mini h2{font-size:1rem;line-height:1.25;padding-right:84px;margin:0}
+dialog.mini .miniartist{display:block}
+dialog.mini .close{top:8px}
+/* Phones: the song view and the postcard view are sheets from the bottom edge */
+@media (max-width:560px){
+  .head{margin-top:14px}
+  .sub{font-size:.98rem;margin-top:10px}
+  .status{margin-top:14px;gap:7px}
+  dialog:not(.mini){inset:auto 0 0 0;margin:0;width:100%;max-width:none;max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0}
+  .sheet{padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
+  .sheet .doorline{font-size:.85rem}
+  .sheet h2{font-size:1.25rem;margin:0 0 4px}
+  .sheet .meta{font-size:.88rem;margin-bottom:6px}
+  .sheet .line{margin-bottom:8px}
+  .sheet .player{margin:6px 0 2px}
+  .links{justify-content:stretch;gap:8px}
+  .links a{flex:1 1 auto;text-align:center;padding:9px 12px}
+  dialog.mini .sheet{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+}
 /* Collapsible hint for embed-blocked videos */
 details.hint{margin:12px 0 0;font-size:.92rem;color:var(--dim)}
 details.hint summary{cursor:pointer;color:var(--link)}
@@ -85,8 +148,10 @@ body.houses .orn .ball{border-radius:6px 6px 4px 4px}
 body.houses .orn .ball::before{display:none}
 body.houses .orn .roof{position:absolute;left:-6%;right:-6%;top:-32%;height:38%;clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(#eef6f8 0 26%,#b3452e 26%)}
 body.houses .orn .chimney{position:absolute;top:-28%;right:14%;width:13%;height:20%;background:#7a4a3a;border-radius:2px 2px 0 0}
-/* Opened doors can wear the song's YouTube thumbnail as their cover */
-.orn.opened .ball{background-size:cover;background-position:center;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 6px rgba(0,0,0,.6)}
+/* An opened door wears the song's YouTube thumbnail, with the number in the glow colour */
+.orn.opened .ball.cover{background-size:cover;background-position:center;color:var(--amberlit);text-shadow:0 0 8px rgba(255,196,107,.95),0 0 3px #000,0 1px 4px #000,0 0 2px #000}
+.orn.opened .ball.cover::after{display:none}
+.orn .keep{position:absolute;right:-2px;bottom:2px;width:1.3rem;height:1.3rem;display:grid;place-items:center;border-radius:50%;background:#26170a;color:var(--amber);font-size:.8rem;box-shadow:0 0 0 1px var(--amber)}
 .sheet .fallback{margin:14px 0 6px;padding:12px 14px;border:1px solid rgba(255,255,255,.25);border-radius:12px}
 .sheet .fallback p{margin:0 0 6px}
 .links{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 0;justify-content:center}
@@ -99,37 +164,38 @@ body.houses .orn .chimney{position:absolute;top:-28%;right:14%;width:13%;height:
 .close:hover{background:rgba(255,255,255,.22)}
 .pill{border:1px solid rgba(255,255,255,.45);background:none;color:inherit;border-radius:999px;padding:8px 15px;font:inherit;font-size:.93rem;font-weight:600;cursor:pointer}
 .pill:hover{background:rgba(255,255,255,.14)}
-.cardrow{margin:12px 0 0;text-align:center}
-.cardrow input{width:min(100%,420px);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.35);border-radius:999px;color:inherit;padding:8px 14px;font:inherit}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="wrap">
-  <div class="head">
-    <div>
-      <h1>Advent Calendar Songs</h1>
-      <p class="sub">One song behind each of twenty-four doors, from the first of December to Christmas Eve. Doors you have missed stay open, so nobody is left out in the cold.</p>
-      <p class="preview" id="preview" hidden>Preview mode: it is not December yet, so every door opens for a look around.</p>
-    </div>
-  </div>
-  <div class="tools">
-    <label><input type="checkbox" id="peek"> Open every door</label>
-    <label><input type="checkbox" id="houses"> Houses instead of ornaments</label>
-  </div>
-  <p class="status" id="status" aria-live="polite"></p>
+  <header class="head">
+    <h1><em>24</em> Songs</h1>
+    <p class="sub">One song behind each of twenty-four doors, from the first of December to Christmas Eve. Doors you have missed stay open, so nobody is left out in the cold.</p>
+    <p class="status" id="status" aria-live="polite"><span class="today" id="today"></span><span class="dots" id="dots" role="img"></span><span class="tally" id="tally"></span><span class="next" id="next"></span></p>
+  </header>
+  <div class="lights" aria-hidden="true"></div>
   <div class="garland" aria-hidden="true"></div>
   <main class="ornaments" id="ornaments"></main>
-  <p class="legend">A gently glowing ornament is a door waiting for you, a steady one you have already opened, and a dim one unlocks on its December day. The twenty-fourth door is Christmas Eve.</p>
+  <footer class="foot">
+    <span class="key">Glowing: waiting for you. Steady: opened. Dim: opens on its day.</span>
+    <label><input type="checkbox" id="peek"> Open every door</label>
+    <button type="button" id="reset">Reset calendar</button>
+  </footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
 <dialog id="dlg" aria-labelledby="dTitle">
   <button class="close" id="dClose" aria-label="Close the song view">&times;</button>
+  <button class="close minb" id="dMin" type="button" aria-label="Minimize player" title="Minimize player">
+    <svg class="i-min" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 12h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg class="i-max" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+  </button>
   <div class="sheet">
     <p class="doorline" id="dDoor"></p>
     <h2 id="dTitle"></h2>
     <p class="meta" id="dMeta"></p>
+    <p class="miniartist" id="dArtist"></p>
     <p class="line" id="dLine"></p>
     <div class="player" id="dPlayer"></div>
     <div class="fallback" id="dFallback" hidden>
@@ -141,8 +207,40 @@ body.houses .orn .chimney{position:absolute;top:-28%;right:14%;width:13%;height:
       <p>Some videos block embedded playback but play fine on YouTube directly (the owner disabled embedding, or your region blocks the embed). Use the Watch on YouTube button below; the plain link always works.</p>
     </details>
     <div class="links" id="dLinks"></div>
-    <p class="cardrow"><button type="button" class="pill" id="dMin">Minimize player</button> <button type="button" class="pill" id="dCard">Send as postcard</button></p>
-    <p class="cardrow"><input type="text" id="dCardMsg" maxlength="120" placeholder="A note on the postcard (optional)"></p>
+    <p class="acts"><button type="button" class="pill" id="dKeep" aria-pressed="false">Keep this day</button> <button type="button" class="pill warmpill" id="dCard">Send as postcard</button></p>
+  </div>
+</dialog>
+<dialog id="bdlg" aria-labelledby="bTitle">
+  <button class="close" id="bClose" aria-label="Close this song view">&times;</button>
+  <div class="sheet">
+    <p class="doorline" id="bDoor"></p>
+    <h2 id="bTitle"></h2>
+    <p class="meta" id="bMeta"></p>
+    <p class="line" id="bLine"></p>
+    <div class="bcover" id="bCover" role="img"></div>
+    <p class="bnote">Another song is playing in the bar below and keeps going while you look around.</p>
+    <p class="acts"><button type="button" class="pill warmpill" id="bPlay">Play this one instead</button></p>
+    <div class="links" id="bLinks"></div>
+    <p class="acts"><button type="button" class="pill" id="bKeep" aria-pressed="false">Keep this day</button> <button type="button" class="pill" id="bCard">Send as postcard</button></p>
+  </div>
+</dialog>
+<dialog id="cardDlg" aria-labelledby="pcTitle">
+  <button class="close" id="pcClose" aria-label="Close the postcard view">&times;</button>
+  <div class="sheet pcsheet">
+    <h2 id="pcTitle">Send a postcard</h2>
+    <p class="meta" id="pcAbout"></p>
+    <label for="pcMsg">A note for the back of the card <span class="opt">(optional)</span></label>
+    <textarea id="pcMsg" maxlength="220" rows="3"></textarea>
+    <p class="count" id="pcLeft">220 characters left. Left empty, the card carries the song's own line.</p>
+    <input type="text" id="pcTo" maxlength="40" placeholder="To (a name, optional)" aria-label="To">
+    <iframe id="pcFrame" class="pcframe" title="Preview of the postcard"></iframe>
+    <div class="pcbtns">
+      <button type="button" class="pill warmpill" id="pcCopy">Copy the link</button>
+      <button type="button" class="pill" id="pcOpen">Preview card</button>
+    </div>
+    <input type="text" id="pcLink" readonly hidden aria-label="Postcard link, select it and copy">
+    <p class="sr" id="pcLive" role="status" aria-live="polite"></p>
+    <p class="count pcfoot">The whole card is inside the link, so nothing is stored anywhere.</p>
   </div>
 </dialog>
 
@@ -241,13 +339,13 @@ const DOORS=[
 var $=function(id){return document.getElementById(id)};
 var q=new URLSearchParams(location.search);
 var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-var STORE="mw.advent.songs.opened";
+var STORE="mw.advent.songs.opened",KEPT="mw.advent.songs.kept";
 
 /* Opened doors, kept in localStorage but never required: the page works
    from an empty store and from a browser with storage blocked. */
-function load(){try{return JSON.parse(localStorage.getItem(STORE)||"[]")}catch(e){return[]}}
-function save(a){try{localStorage.setItem(STORE,JSON.stringify(a))}catch(e){}}
-var opened=load();
+function load(key){try{return JSON.parse(localStorage.getItem(key)||"[]")}catch(e){return[]}}
+function save(key,a){try{localStorage.setItem(key,JSON.stringify(a))}catch(e){}}
+var opened=load(STORE),kept=load(KEPT);
 
 /* Which day is it. ?d=2026-12-24 pretends; outside December every door is a
    preview. */
@@ -261,6 +359,11 @@ function unlocked(d){return d.n<=todayN||peekOn()}
 function peekOn(){return $("peek").checked}
 if(q.get("peek")==="1")$("peek").checked=true;
 $("peek").addEventListener("change",draw);
+$("reset").addEventListener("click",function(){
+  if(!confirm("Forget which doors you have opened and kept on this device?"))return;
+  opened=[];kept=[];save(STORE,opened);save(KEPT,kept);
+  $("peek").checked=false;draw();
+});
 
 function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function deezerLink(d){return "https://www.deezer.com/track/"+d.dz}
@@ -272,17 +375,28 @@ function fmt(sec){var m=Math.floor(sec/60),s=sec%60;return m+":"+(s<10?"0":"")+s
 
 /* Houses instead of ornaments, remembered between visits */
 var HOUSES="mw.advent.houses";
-function setHouses(on){document.body.classList.toggle("houses",on);$("houses").checked=on;try{localStorage.setItem(HOUSES,on?"1":"0")}catch(e){}draw()}
-$("houses").addEventListener("change",function(){setHouses(this.checked)});
+function setHouses(on){document.body.classList.toggle("houses",on);if($("houses"))$("houses").checked=on;try{localStorage.setItem(HOUSES,on?"1":"0")}catch(e){}draw()}
+if($("houses"))$("houses").addEventListener("change",function(){setHouses(this.checked)});
 try{setHouses(localStorage.getItem(HOUSES)==="1")}catch(e){}
 if(q.get("houses")==="1")setHouses(true);
 
 var lastN=null;
+/* Arrow keys move between doors; up and down jump a whole row, however many doors the grid shows per row. */
+$("ornaments").addEventListener("keydown",function(e){
+  var k=e.key;if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End"].indexOf(k)<0)return;
+  var all=[].slice.call($("ornaments").querySelectorAll(".orn")),i=all.indexOf(document.activeElement);
+  if(i<0)return;
+  var cols=getComputedStyle($("ornaments")).gridTemplateColumns.split(" ").length||1;
+  var j=k==="ArrowLeft"?i-1:k==="ArrowRight"?i+1:k==="ArrowUp"?i-cols:k==="ArrowDown"?i+cols:k==="Home"?0:all.length-1;
+  if(j<0||j>=all.length)return;
+  e.preventDefault();all[j].focus();
+});
+function thumb(d){return "https://i.ytimg.com/vi/"+d.yt+"/mqdefault.jpg"}
 function draw(){
   var host=$("ornaments");host.innerHTML="";
-  var waiting=0;
+  var waiting=0,house=document.body.classList.contains("houses");
   DOORS.forEach(function(d){
-    var ok=unlocked(d),isOpened=opened.indexOf(d.n)>=0,isToday=inDec&&d.n===todayN;
+    var ok=unlocked(d),isOpened=opened.indexOf(d.n)>=0,isKept=kept.indexOf(d.n)>=0,isToday=inDec&&d.n===todayN;
     if(ok&&!isOpened)waiting++;
     var cell=document.createElement("div");cell.className="cell";
     var b=document.createElement("button");
@@ -290,32 +404,83 @@ function draw(){
     b.setAttribute("data-n",d.n);
     b.className="orn"+(ok?(isOpened?" opened":" ready"):" locked")+(isToday?" today":"");
     b.style.setProperty("--d",(hash("d"+d.n)%48)/10+"s");
-    var house=document.body.classList.contains("houses");
-    b.innerHTML='<span class="thread" aria-hidden="true"></span><span class="ball">'+(house?'<span class="roof" aria-hidden="true"></span><span class="chimney" aria-hidden="true"></span>':"")+d.n+"</span>";
-    if(isOpened&&d.yt)b.querySelector(".ball").style.backgroundImage="linear-gradient(rgba(8,26,18,.3),rgba(8,26,18,.55)),url(https://i.ytimg.com/vi/"+d.yt+"/hqdefault.jpg)";
+    b.innerHTML='<span class="thread" aria-hidden="true"></span><span class="ball">'+(house?'<span class="roof" aria-hidden="true"></span><span class="chimney" aria-hidden="true"></span>':"")+d.n+"</span>"+(isKept?'<span class="keep" aria-hidden="true">\u2605</span>':"");
+    if(isOpened&&d.yt){
+      var ball=b.querySelector(".ball");
+      ball.classList.add("cover");
+      ball.style.backgroundImage="url("+thumb(d)+"),radial-gradient(circle at 34% 28%,#fff3cf,#ffd894 62%,#d9a648)";
+    }
     if(ok){
-      b.setAttribute("aria-label","Door "+d.n+", "+d.title+" by "+d.artist+(isOpened?", opened":", waiting to be opened"));
-      b.addEventListener("click",function(){lastN=d.n;openDoor(d)});
+      b.setAttribute("aria-label","Door "+d.n+", "+d.title+" by "+d.artist+(isOpened?", opened":", waiting to be opened")+(isKept?", kept":""));
+      b.addEventListener("click",function(){lastN=d.n;if(reduce){showDoor(d);return}b.classList.add("swing");setTimeout(function(){showDoor(d)},420)});
     }else{
       b.setAttribute("aria-label","Door "+d.n+", locked until December "+d.n);
       b.addEventListener("click",function(){toast("This door opens on December "+d.n)});
     }
     cell.appendChild(b);host.appendChild(cell);
   });
-  var openable=DOORS.filter(unlocked).length;
-  var bits;
-  if(preview){bits="Preview mode, all 24 doors open."}
-  else{bits="December "+todayN+": "+openable+(openable===1?" door is":" doors are")+" open, "+waiting+(waiting===1?" is":" are")+" still waiting for you."}
-  $("status").textContent=bits+" You have opened "+opened.length+" of 24.";
-  $("preview").hidden=!preview;
+  var n=opened.length;
+  $("today").textContent=preview?"Preview":"December "+todayN;
+  $("tally").textContent=(preview?"Every door is open":(waiting?waiting+(waiting===1?" door waiting":" doors waiting"):"Nothing waiting"))+" \u00b7 "+n+" of 24 opened"+(kept.length?" \u00b7 "+kept.length+" kept":"");
+  var dots=$("dots");dots.innerHTML="";
+  DOORS.forEach(function(d){var i=document.createElement("i");i.className=opened.indexOf(d.n)>=0?"open":(unlocked(d)?"avail":"");dots.appendChild(i)});
+  dots.setAttribute("aria-label",n+" of 24 doors opened");
+  tickNext();
 }
+
+/* The countdown to the next door, under the tally. A visit with ?d= pretends it is noon on that day. */
+function nextLine(){
+  if(preview)return"";
+  if(todayN>=24)return"Today is the last door. Merry Christmas.";
+  var now=q.get("d")?new Date(sim.getTime()+(Date.now()-t0)):new Date();
+  var at=new Date(sim.getFullYear(),11,todayN+1,0,0,0);
+  var min=Math.max(1,Math.ceil((at-now)/60000)),h=Math.floor(min/60),m=min%60;
+  return"Door "+(todayN+1)+" opens in "+(h?h+" h"+(m?" "+m+" min":""):m+" min");
+}
+var t0=Date.now();
+function tickNext(){var e=$("next");if(e)e.textContent=nextLine()}
+setInterval(tickNext,30000);
 function toast(m){var e=$("toast");e.textContent=m;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove("on")},4000)}
 
-function openDoor(d){
-  if(opened.indexOf(d.n)<0){opened.push(d.n);save(opened)}
-  $("dDoor").textContent="Door "+d.n+" of 24, December "+d.n+(d.n===24?", Christmas Eve":"");
+function doorLine(d){return "Door "+d.n+" of 24, December "+d.n+(d.n===24?", Christmas Eve":"")}
+function metaLine(d){return d.artist+"  |  "+d.album+(d.yr&&!d.ed?"  |  "+d.yr:"")+"  |  "+fmt(d.sec)}
+function markOpened(d){if(opened.indexOf(d.n)<0){opened.push(d.n);save(STORE,opened)}}
+function addLink(host,label,href,cls){
+  var a=document.createElement("a");a.href=href;a.target="_blank";a.rel="noopener";a.textContent=label;
+  if(cls)a.className=cls;host.appendChild(a);
+}
+function renderLinks(host,d){
+  host.innerHTML="";
+  addLink(host,"Open on Deezer",deezerLink(d),"warm");
+  if(d.yt)addLink(host,"Watch on YouTube",ytWatchLink(d),"quiet");
+  addLink(host,"Open on Spotify",spotifyLink(d),"quiet");
+  if(d.bc)addLink(host,"Open on Bandcamp",d.bc,"quiet");
+}
+
+/* Keep this day: a star on the ornament, remembered in this browser */
+function syncKeepButtons(){
+  var on=kept.indexOf(shownN)>=0;
+  ["dKeep","bKeep"].forEach(function(id){$(id).setAttribute("aria-pressed",String(on));$(id).textContent=on?"Day kept":"Keep this day"});
+}
+function toggleKeep(){
+  var i=kept.indexOf(shownN);
+  if(i<0)kept.push(shownN);else kept.splice(i,1);
+  save(KEPT,kept);syncKeepButtons();draw();
+}
+$("dKeep").addEventListener("click",toggleKeep);
+$("bKeep").addEventListener("click",toggleKeep);
+
+var shownN=null;
+function playerBarOpen(){var dlg=$("dlg");return dlg.open&&dlg.classList.contains("mini")}
+/* While a song plays in the minimized bar, another door opens as a song view without a player, so the music is not interrupted */
+function showDoor(d){if(playerBarOpen())openBrowse(d);else openDoor(d,false)}
+
+function openDoor(d,autoplay){
+  markOpened(d);shownN=d.n;
+  $("dDoor").textContent=doorLine(d);
   $("dTitle").textContent=d.title;
-  $("dMeta").textContent=d.artist+"  |  "+d.album+(d.yr&&!d.ed?"  |  "+d.yr:"")+"  |  "+fmt(d.sec);
+  $("dArtist").textContent=d.artist;
+  $("dMeta").textContent=metaLine(d);
   $("dLine").textContent=d.line||"";
   var p=$("dPlayer");p.innerHTML="";p.className="player";
   if(d.yt){
@@ -324,32 +489,45 @@ function openDoor(d){
     f.loading="lazy";
     f.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
     f.allowFullscreen=true;
-    f.src="https://www.youtube-nocookie.com/embed/"+d.yt;
+    f.src="https://www.youtube-nocookie.com/embed/"+d.yt+(autoplay?"?autoplay=1":"");
     p.appendChild(f);
   }
   $("dFallback").hidden=!!d.yt;
   $("dHint").hidden=!d.yt;
   var fl=$("dFallbackLinks");fl.innerHTML="";
   if(!d.yt){
-    [["Search on YouTube",ytSearchLink(d)],["Open on Deezer",deezerLink(d)]].forEach(function(pair){
-      var a=document.createElement("a");a.href=pair[1];a.target="_blank";a.rel="noopener";a.textContent=pair[0];fl.appendChild(a);
-    });
+    addLink(fl,"Search on YouTube",ytSearchLink(d));
+    addLink(fl,"Open on Deezer",deezerLink(d));
   }
-  var links=$("dLinks");links.innerHTML="";
-  var pairs=[["Open on Deezer",deezerLink(d),"warm"],["Open on Spotify",spotifyLink(d),"quiet"]];
-  if(d.bc)pairs.push(["Open on Bandcamp",d.bc,"quiet"]);
-  if(d.yt)pairs.splice(1,0,["Watch on YouTube",ytWatchLink(d),"quiet"]);
-  pairs.forEach(function(pair){
-    var a=document.createElement("a");a.href=pair[1];a.target="_blank";a.rel="noopener";a.className=pair[2];a.textContent=pair[0];links.appendChild(a);
-  });
+  renderLinks($("dLinks"),d);
+  syncKeepButtons();
   $("dMin").hidden=!d.yt;
   var dlg=$("dlg");
-  if(dlg.open&&dlg.close)dlg.close();
+  if(dlg.open)dlg.close();
   dlg.classList.remove("mini");
-  $("dMin").textContent="Minimize player";
-  if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","");
+  document.body.classList.remove("has-mini");
+  setMinLabel(false);
+  dlg.showModal();
   draw();
 }
+function openBrowse(d){
+  markOpened(d);shownN=d.n;
+  $("bDoor").textContent=doorLine(d);
+  $("bTitle").textContent=d.title;
+  $("bMeta").textContent=metaLine(d);
+  $("bLine").textContent=d.line||"";
+  $("bCover").style.backgroundImage=d.yt?"url("+thumb(d)+"),linear-gradient(160deg,#2c4a6e,#6a8fb3 55%,#e6d6b4)":"";
+  $("bCover").setAttribute("aria-label","Cover of "+d.title);
+  $("bPlay").hidden=!d.yt;
+  renderLinks($("bLinks"),d);
+  syncKeepButtons();
+  $("bdlg").showModal();
+  draw();
+}
+$("bPlay").addEventListener("click",function(){var d=currentDoor();$("bdlg").close();if(d)openDoor(d,true)});
+$("bClose").addEventListener("click",function(){$("bdlg").close()});
+$("bdlg").addEventListener("click",function(e){if(e.target===this)this.close()});
+$("bdlg").addEventListener("close",function(){var b=$("ornaments").querySelector('button[data-n="'+lastN+'"]');if(b)b.focus()});
 
 /* Minimize/restore: a modal dialog makes the rest of the page inert, so the
    minimized card is reopened as a non-modal dialog and the calendar stays
@@ -357,26 +535,69 @@ function openDoor(d){
    never hidden between frames, never moved, and the song keeps playing. The
    close event this raises fires later, finds the dialog open again, and is
    ignored by the handler below. */
+function setMinLabel(on){var b=$("dMin"),t=on?"Restore player":"Minimize player";b.setAttribute("aria-label",t);b.title=t}
 $("dMin").addEventListener("click",function(){
   var dlg=$("dlg"),on=!dlg.classList.contains("mini");
   dlg.classList.toggle("mini",on);
   if(dlg.show&&dlg.showModal){dlg.close();if(on)dlg.show();else dlg.showModal()}
-  $("dMin").textContent=on?"Restore player":"Minimize player";
+  setMinLabel(on);
+  document.body.classList.toggle("has-mini",on);
 });
 
-/* Send as postcard: build the base64url card payload postcard.html reads and
-   copy the link. POSTCARD_PAGE is relative to this page. */
+/* Send as postcard: a second dialog with a note, a live preview and the link to copy. The card is
+   one base64url payload that postcard.html reads. POSTCARD_PAGE is relative to this page; the song
+   view stays open (and playing) behind the dialog. */
 var POSTCARD_PAGE="postcard.html";
 function b64url(s){return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
-$("dCard").addEventListener("click",function(){
-  try{
-    var cur=DOORS.filter(function(d){return d.n===lastN})[0];
-    if(!cur)return;
-    var msg=$("dCardMsg").value.trim()||cur.line||"";
-    var card={v:1,t:cur.title,a:cur.artist,c:cur.yt?"https://i.ytimg.com/vi/"+cur.yt+"/hqdefault.jpg":"",y:cur.yt||"",m:msg,to:"",s:cur.album,st:"w",d:sim.getDate()+" "+["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"][sim.getMonth()]+" "+sim.getFullYear()};
-    var link=new URL(POSTCARD_PAGE,location.href).href.split("#")[0].split("?")[0]+"#"+b64url(unescape(encodeURIComponent(JSON.stringify(card))));
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(function(){toast("Postcard link copied to the clipboard")},function(){toast("Copy failed, the link is in the address bar of the postcard page")});else toast("Copy not available in this browser");
-  }catch(err){toast("Could not build the postcard link: "+err.message)}
+var copyLabel="Copy the link",copyTimer=null,previewTimer=null;
+function currentDoor(){return DOORS.filter(function(d){return d.n===shownN})[0]}
+function cardLink(extra){
+  var cur=currentDoor();if(!cur)return"";
+  var card={v:1,t:cur.title,a:cur.artist,c:cur.yt?"https://i.ytimg.com/vi/"+cur.yt+"/hqdefault.jpg":"",y:cur.yt||"",m:$("pcMsg").value.trim()||cur.line||"",to:$("pcTo").value.trim(),s:cur.album,st:"w",d:sim.getDate()+" "+["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"][sim.getMonth()]+" "+sim.getFullYear()};
+  return new URL(POSTCARD_PAGE,location.href).href.split("#")[0].split("?")[0]+(extra||"")+"#"+b64url(unescape(encodeURIComponent(JSON.stringify(card))));
+}
+function refreshPreview(now){
+  clearTimeout(previewTimer);
+  previewTimer=setTimeout(function(){$("pcFrame").src=cardLink("?embed=1&flip=1&n="+Date.now())},now?0:250);
+}
+function said(msg){$("pcLive").textContent="";setTimeout(function(){$("pcLive").textContent=msg},30)}
+var cardOpener=null;
+function openCardDialog(){
+  cardOpener=this;
+  var cur=currentDoor();if(!cur)return;
+  $("pcAbout").textContent=cur.title+", "+cur.artist;
+  $("pcMsg").value="";$("pcMsg").placeholder=cur.line||"";$("pcTo").value="";
+  $("pcLeft").textContent="220 characters left. Left empty, the card carries the song's own line.";
+  $("pcCopy").textContent=copyLabel;clearTimeout(copyTimer);
+  $("pcLink").hidden=true;$("pcLink").value="";$("pcLive").textContent="";
+  var dlg=$("cardDlg");
+  if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","");
+  refreshPreview(true);
+  $("pcMsg").focus();
+}
+$("dCard").addEventListener("click",openCardDialog);
+$("bCard").addEventListener("click",openCardDialog);
+$("pcMsg").addEventListener("input",function(){$("pcLeft").textContent=(220-this.value.length)+" characters left. Left empty, the card carries the song's own line.";refreshPreview()});
+$("pcTo").addEventListener("input",function(){refreshPreview()});
+$("pcClose").addEventListener("click",function(){$("cardDlg").close()});
+/* Escape closes the postcard view first and leaves the song view (and the song) alone */
+$("dlg").addEventListener("cancel",function(e){if($("cardDlg").open)e.preventDefault()});
+$("cardDlg").addEventListener("keydown",function(e){if(e.key==="Escape"){e.preventDefault();e.stopPropagation();this.close()}});
+$("cardDlg").addEventListener("click",function(e){if(e.target===this)this.close()});
+$("cardDlg").addEventListener("close",function(){$("pcFrame").src="about:blank";if(cardOpener)cardOpener.focus()});
+$("pcOpen").addEventListener("click",function(){window.open(cardLink(),"_blank","noopener")});
+$("pcCopy").addEventListener("click",function(){
+  var link=cardLink(),btn=$("pcCopy"),box=$("pcLink");
+  if(!link)return;
+  function done(){
+    btn.textContent="Link copied";said("Postcard link copied to the clipboard");
+    clearTimeout(copyTimer);copyTimer=setTimeout(function(){btn.textContent=copyLabel},3500);
+  }
+  function refused(){
+    box.value=link;box.hidden=false;box.focus();box.select();
+    btn.textContent=copyLabel;said("Copying was refused. The link is in the field below: select it and copy it.");
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(done,refused);else refused();
 });
 
 $("dClose").addEventListener("click",function(){$("dlg").close()});
@@ -391,7 +612,8 @@ $("dlg").addEventListener("close",function(){
   /* closing the dialog stops the song and resets the minimized state */
   $("dPlayer").innerHTML="";
   $("dlg").classList.remove("mini");
-  $("dMin").textContent="Minimize player";
+  document.body.classList.remove("has-mini");
+  setMinLabel(false);
   if(lastN!==null){var b=$("ornaments").querySelector('button[data-n="'+lastN+'"]');if(b)b.focus()}
 });
 
