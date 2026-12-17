@@ -8,10 +8,11 @@ Live: https://jokensho.github.io/advent-calendar/
 
 - Each door opens a song with an embedded YouTube player and links to Deezer, Spotify and, where one exists, Bandcamp.
 - The player can be minimized to a bar along the bottom edge and the song keeps playing. Opening another door meanwhile shows that song without a player, with a button to play it instead.
-- **Keep this day** puts a star on a door. **Reset calendar** in the footer forgets opened and kept doors.
+- **Save this day** puts a star on a door and lists it under Saved days. **Reset calendar** in the footer forgets opened and saved doors.
+- The page unlocks the next door by itself at midnight, without a reload, so a song that is playing is not interrupted.
 - **Send as postcard** opens a view with a note, a live preview and a link to copy for `postcard.html`: a small card carrying the song, a short note and the date. The whole card is in the link, so nothing is stored on a server.
 - Arrow keys move between doors.
-- Opened and kept doors are remembered in your browser only. Outside December every door opens as a preview.
+- Opened and saved doors are remembered in your browser only. Outside December every door opens as a preview.
 - Test hooks: `?d=2026-12-24` pretends today is that date, and `?peek=1` opens every door.
 
 ## Files
