@@ -1,4 +1,4 @@
-# Advent Calendar Songs
+# 24 Songs
 
 A single-song advent calendar: twenty-four ornaments hang from a pine garland, one song behind each door from the first of December to Christmas Eve. Doors you have missed stay open.
 
@@ -7,9 +7,11 @@ Live: https://jokensho.github.io/advent-calendar/
 ## What it does
 
 - Each door opens a song with an embedded YouTube player and links to Deezer, Spotify and, where one exists, Bandcamp.
-- The player can be minimized to a corner card while you keep browsing the calendar, and the song keeps playing.
-- **Send as postcard** copies a link to `postcard.html`: a small card carrying the song, a short note and the date. The whole card is in the link, so nothing is stored on a server.
-- Opened doors are remembered in your browser only. Outside December every door opens as a preview.
+- The player can be minimized to a bar along the bottom edge and the song keeps playing. Opening another door meanwhile shows that song without a player, with a button to play it instead.
+- **Keep this day** puts a star on a door. **Reset calendar** in the footer forgets opened and kept doors.
+- **Send as postcard** opens a view with a note, a live preview and a link to copy for `postcard.html`: a small card carrying the song, a short note and the date. The whole card is in the link, so nothing is stored on a server.
+- Arrow keys move between doors.
+- Opened and kept doors are remembered in your browser only. Outside December every door opens as a preview.
 - Test hooks: `?d=2026-12-24` pretends today is that date, and `?peek=1` opens every door.
 
 ## Files
