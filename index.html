@@ -151,7 +151,15 @@ body.houses .orn .chimney{position:absolute;top:-28%;right:14%;width:13%;height:
 /* An opened door wears the song's YouTube thumbnail, with the number in the glow colour */
 .orn.opened .ball.cover{background-size:cover;background-position:center;color:var(--amberlit);text-shadow:0 0 8px rgba(255,196,107,.95),0 0 3px #000,0 1px 4px #000,0 0 2px #000}
 .orn.opened .ball.cover::after{display:none}
-.orn .keep{position:absolute;right:-2px;bottom:2px;width:1.3rem;height:1.3rem;display:grid;place-items:center;border-radius:50%;background:#26170a;color:var(--amber);font-size:.8rem;box-shadow:0 0 0 1px var(--amber)}
+.savedrow{margin:6px 0 10px}
+.savedrow h2{margin:0 0 12px;font:italic 400 1.35rem/1.2 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:var(--amber)}
+.savedlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.stile{display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);border-radius:14px;overflow:hidden;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.stile:hover{background:rgba(255,255,255,.1)}
+.stile .art{aspect-ratio:16/9;background:linear-gradient(160deg,#2c4a6e,#6a8fb3 55%,#e6d6b4) center/cover}
+.stile .t{padding:8px 10px 0;color:var(--amber);font-size:.8rem}
+.stile .s{padding:2px 10px 10px;font-size:.9rem;line-height:1.35}
+.orn .badge{position:absolute;right:-2px;bottom:2px;width:1.3rem;height:1.3rem;display:grid;place-items:center;border-radius:50%;background:#26170a;color:var(--amber);font-size:.8rem;box-shadow:0 0 0 1px var(--amber)}
 .sheet .fallback{margin:14px 0 6px;padding:12px 14px;border:1px solid rgba(255,255,255,.25);border-radius:12px}
 .sheet .fallback p{margin:0 0 6px}
 .links{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 0;justify-content:center}
@@ -178,6 +186,10 @@ body.houses .orn .chimney{position:absolute;top:-28%;right:14%;width:13%;height:
   <div class="lights" aria-hidden="true"></div>
   <div class="garland" aria-hidden="true"></div>
   <main class="ornaments" id="ornaments"></main>
+  <section class="savedrow" id="savedRow" aria-labelledby="savedHead" hidden>
+    <h2 id="savedHead">Saved days</h2>
+    <div class="savedlist" id="savedList"></div>
+  </section>
   <footer class="foot">
     <span class="key">Glowing: waiting for you. Steady: opened. Dim: opens on its day.</span>
     <label><input type="checkbox" id="peek"> Open every door</label>
@@ -207,7 +219,7 @@ body.houses .orn .chimney{position:absolute;top:-28%;right:14%;width:13%;height:
       <p>Some videos block embedded playback but play fine on YouTube directly (the owner disabled embedding, or your region blocks the embed). Use the Watch on YouTube button below; the plain link always works.</p>
     </details>
     <div class="links" id="dLinks"></div>
-    <p class="acts"><button type="button" class="pill" id="dKeep" aria-pressed="false">Keep this day</button> <button type="button" class="pill warmpill" id="dCard">Send as postcard</button></p>
+    <p class="acts"><button type="button" class="pill" id="dSave" aria-pressed="false">Save this day</button> <button type="button" class="pill warmpill" id="dCard">Send as postcard</button></p>
   </div>
 </dialog>
 <dialog id="bdlg" aria-labelledby="bTitle">
@@ -221,7 +233,7 @@ body.houses .orn .chimney{position:absolute;top:-28%;right:14%;width:13%;height:
     <p class="bnote">Another song is playing in the bar below and keeps going while you look around.</p>
     <p class="acts"><button type="button" class="pill warmpill" id="bPlay">Play this one instead</button></p>
     <div class="links" id="bLinks"></div>
-    <p class="acts"><button type="button" class="pill" id="bKeep" aria-pressed="false">Keep this day</button> <button type="button" class="pill" id="bCard">Send as postcard</button></p>
+    <p class="acts"><button type="button" class="pill" id="bSave" aria-pressed="false">Save this day</button> <button type="button" class="pill" id="bCard">Send as postcard</button></p>
   </div>
 </dialog>
 <dialog id="cardDlg" aria-labelledby="pcTitle">
@@ -339,29 +351,31 @@ const DOORS=[
 var $=function(id){return document.getElementById(id)};
 var q=new URLSearchParams(location.search);
 var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-var STORE="mw.advent.songs.opened",KEPT="mw.advent.songs.kept";
+var STORE="mw.advent.songs.opened",SAVED="mw.advent.songs.saved";
 
 /* Opened doors, kept in localStorage but never required: the page works
    from an empty store and from a browser with storage blocked. */
 function load(key){try{return JSON.parse(localStorage.getItem(key)||"[]")}catch(e){return[]}}
 function save(key,a){try{localStorage.setItem(key,JSON.stringify(a))}catch(e){}}
-var opened=load(STORE),kept=load(KEPT);
+var opened=load(STORE),saved=load(SAVED);
 
-/* Which day is it. ?d=2026-12-24 pretends; outside December every door is a
+/* Which day is it. ?d=2026-12-24 pretends it is noon on that day; outside December every door is a
    preview. */
-var sim=q.get("d")?new Date(q.get("d")+"T12:00:00"):new Date();
-if(isNaN(sim))sim=new Date();
-var inDec=sim.getMonth()===11;
-var todayN=inDec?Math.min(24,sim.getDate()):24;
-var preview=!inDec;
+var t0=Date.now();
+var simStart=q.get("d")?new Date(q.get("d")+"T12:00:00"):null;
+if(simStart&&isNaN(simStart))simStart=null;
+function clock(){return simStart?new Date(simStart.getTime()+Date.now()-t0):new Date()}
+var inDec,todayN,preview;
+function setDay(){var now=clock();inDec=now.getMonth()===11;todayN=inDec?Math.min(24,now.getDate()):24;preview=!inDec}
+setDay();
 
 function unlocked(d){return d.n<=todayN||peekOn()}
 function peekOn(){return $("peek").checked}
 if(q.get("peek")==="1")$("peek").checked=true;
 $("peek").addEventListener("change",draw);
 $("reset").addEventListener("click",function(){
-  if(!confirm("Forget which doors you have opened and kept on this device?"))return;
-  opened=[];kept=[];save(STORE,opened);save(KEPT,kept);
+  if(!confirm("Forget which doors you have opened and saved on this device?"))return;
+  opened=[];saved=[];save(STORE,opened);save(SAVED,saved);
   $("peek").checked=false;draw();
 });
 
@@ -396,7 +410,7 @@ function draw(){
   var host=$("ornaments");host.innerHTML="";
   var waiting=0,house=document.body.classList.contains("houses");
   DOORS.forEach(function(d){
-    var ok=unlocked(d),isOpened=opened.indexOf(d.n)>=0,isKept=kept.indexOf(d.n)>=0,isToday=inDec&&d.n===todayN;
+    var ok=unlocked(d),isOpened=opened.indexOf(d.n)>=0,isSaved=saved.indexOf(d.n)>=0,isToday=inDec&&d.n===todayN;
     if(ok&&!isOpened)waiting++;
     var cell=document.createElement("div");cell.className="cell";
     var b=document.createElement("button");
@@ -404,14 +418,14 @@ function draw(){
     b.setAttribute("data-n",d.n);
     b.className="orn"+(ok?(isOpened?" opened":" ready"):" locked")+(isToday?" today":"");
     b.style.setProperty("--d",(hash("d"+d.n)%48)/10+"s");
-    b.innerHTML='<span class="thread" aria-hidden="true"></span><span class="ball">'+(house?'<span class="roof" aria-hidden="true"></span><span class="chimney" aria-hidden="true"></span>':"")+d.n+"</span>"+(isKept?'<span class="keep" aria-hidden="true">\u2605</span>':"");
+    b.innerHTML='<span class="thread" aria-hidden="true"></span><span class="ball">'+(house?'<span class="roof" aria-hidden="true"></span><span class="chimney" aria-hidden="true"></span>':"")+d.n+"</span>"+(isSaved?'<span class="badge" aria-hidden="true">\u2605</span>':"");
     if(isOpened&&d.yt){
       var ball=b.querySelector(".ball");
       ball.classList.add("cover");
       ball.style.backgroundImage="url("+thumb(d)+"),radial-gradient(circle at 34% 28%,#fff3cf,#ffd894 62%,#d9a648)";
     }
     if(ok){
-      b.setAttribute("aria-label","Door "+d.n+", "+d.title+" by "+d.artist+(isOpened?", opened":", waiting to be opened")+(isKept?", kept":""));
+      b.setAttribute("aria-label","Door "+d.n+", "+d.title+" by "+d.artist+(isOpened?", opened":", waiting to be opened")+(isSaved?", saved":""));
       b.addEventListener("click",function(){lastN=d.n;if(reduce){showDoor(d);return}b.classList.add("swing");setTimeout(function(){showDoor(d)},420)});
     }else{
       b.setAttribute("aria-label","Door "+d.n+", locked until December "+d.n);
@@ -421,25 +435,35 @@ function draw(){
   });
   var n=opened.length;
   $("today").textContent=preview?"Preview":"December "+todayN;
-  $("tally").textContent=(preview?"Every door is open":(waiting?waiting+(waiting===1?" door waiting":" doors waiting"):"Nothing waiting"))+" \u00b7 "+n+" of 24 opened"+(kept.length?" \u00b7 "+kept.length+" kept":"");
+  $("tally").textContent=(preview?"Every song is open":(waiting?waiting+(waiting===1?" song waiting":" songs waiting"):"Nothing waiting"))+" \u00b7 "+n+" of 24 opened"+(saved.length?" \u00b7 "+saved.length+" saved":"");
   var dots=$("dots");dots.innerHTML="";
   DOORS.forEach(function(d){var i=document.createElement("i");i.className=opened.indexOf(d.n)>=0?"open":(unlocked(d)?"avail":"");dots.appendChild(i)});
   dots.setAttribute("aria-label",n+" of 24 doors opened");
+  drawSaved();
   tickNext();
 }
 
 /* The countdown to the next door, under the tally. A visit with ?d= pretends it is noon on that day. */
 function nextLine(){
   if(preview)return"";
-  if(todayN>=24)return"Today is the last door. Merry Christmas.";
-  var now=q.get("d")?new Date(sim.getTime()+(Date.now()-t0)):new Date();
-  var at=new Date(sim.getFullYear(),11,todayN+1,0,0,0);
+  if(todayN>=24)return"Today is the last song. Merry Christmas.";
+  var now=clock();
+  var at=new Date(now.getFullYear(),11,todayN+1,0,0,0);
   var min=Math.max(1,Math.ceil((at-now)/60000)),h=Math.floor(min/60),m=min%60;
-  return"Door "+(todayN+1)+" opens in "+(h?h+" h"+(m?" "+m+" min":""):m+" min");
+  return"Song "+(todayN+1)+" opens in "+(h?h+" h"+(m?" "+m+" min":""):m+" min");
 }
-var t0=Date.now();
 function tickNext(){var e=$("next");if(e)e.textContent=nextLine()}
-setInterval(tickNext,30000);
+/* The page may stay open past midnight: check the day every 15 seconds and when the tab wakes, and
+   unlock the new door in place. Reloading would stop a song that is playing. */
+function checkDay(){
+  var before=todayN,wasPreview=preview;
+  setDay();
+  if(todayN===before&&preview===wasPreview){tickNext();return}
+  draw();
+  if(!preview&&todayN>before)toast("Song "+todayN+" is open");
+}
+setInterval(checkDay,15000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)checkDay()});
 function toast(m){var e=$("toast");e.textContent=m;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove("on")},4000)}
 
 function doorLine(d){return "Door "+d.n+" of 24, December "+d.n+(d.n===24?", Christmas Eve":"")}
@@ -457,18 +481,32 @@ function renderLinks(host,d){
   if(d.bc)addLink(host,"Open on Bandcamp",d.bc,"quiet");
 }
 
-/* Keep this day: a star on the ornament, remembered in this browser */
-function syncKeepButtons(){
-  var on=kept.indexOf(shownN)>=0;
-  ["dKeep","bKeep"].forEach(function(id){$(id).setAttribute("aria-pressed",String(on));$(id).textContent=on?"Day kept":"Keep this day"});
+/* Save this day: a star on the ornament and a tile under Saved days, remembered in this browser */
+function syncSaveButtons(){
+  var on=saved.indexOf(shownN)>=0;
+  ["dSave","bSave"].forEach(function(id){$(id).setAttribute("aria-pressed",String(on));$(id).textContent=on?"Day saved":"Save this day"});
 }
-function toggleKeep(){
-  var i=kept.indexOf(shownN);
-  if(i<0)kept.push(shownN);else kept.splice(i,1);
-  save(KEPT,kept);syncKeepButtons();draw();
+function toggleSave(){
+  var i=saved.indexOf(shownN);
+  if(i<0)saved.push(shownN);else saved.splice(i,1);
+  save(SAVED,saved);syncSaveButtons();draw();
 }
-$("dKeep").addEventListener("click",toggleKeep);
-$("bKeep").addEventListener("click",toggleKeep);
+$("dSave").addEventListener("click",toggleSave);
+$("bSave").addEventListener("click",toggleSave);
+function drawSaved(){
+  var host=$("savedList");host.innerHTML="";
+  var days=DOORS.filter(function(d){return saved.indexOf(d.n)>=0&&unlocked(d)});
+  $("savedRow").hidden=!days.length;
+  days.forEach(function(d){
+    var b=document.createElement("button");b.type="button";b.className="stile";
+    b.setAttribute("aria-label","Saved day "+d.n+", "+d.title+" by "+d.artist);
+    b.innerHTML='<span class="art" aria-hidden="true"></span><span class="t">December '+d.n+'</span><span class="s"></span>';
+    if(d.yt)b.querySelector(".art").style.backgroundImage="url("+thumb(d)+")";
+    b.querySelector(".s").textContent=d.title+", "+d.artist;
+    b.addEventListener("click",function(){lastN=d.n;showDoor(d)});
+    host.appendChild(b);
+  });
+}
 
 var shownN=null;
 function playerBarOpen(){var dlg=$("dlg");return dlg.open&&dlg.classList.contains("mini")}
@@ -500,7 +538,7 @@ function openDoor(d,autoplay){
     addLink(fl,"Open on Deezer",deezerLink(d));
   }
   renderLinks($("dLinks"),d);
-  syncKeepButtons();
+  syncSaveButtons();
   $("dMin").hidden=!d.yt;
   var dlg=$("dlg");
   if(dlg.open)dlg.close();
@@ -520,7 +558,7 @@ function openBrowse(d){
   $("bCover").setAttribute("aria-label","Cover of "+d.title);
   $("bPlay").hidden=!d.yt;
   renderLinks($("bLinks"),d);
-  syncKeepButtons();
+  syncSaveButtons();
   $("bdlg").showModal();
   draw();
 }
@@ -553,7 +591,7 @@ var copyLabel="Copy the link",copyTimer=null,previewTimer=null;
 function currentDoor(){return DOORS.filter(function(d){return d.n===shownN})[0]}
 function cardLink(extra){
   var cur=currentDoor();if(!cur)return"";
-  var card={v:1,t:cur.title,a:cur.artist,c:cur.yt?"https://i.ytimg.com/vi/"+cur.yt+"/hqdefault.jpg":"",y:cur.yt||"",m:$("pcMsg").value.trim()||cur.line||"",to:$("pcTo").value.trim(),s:cur.album,st:"w",d:sim.getDate()+" "+["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"][sim.getMonth()]+" "+sim.getFullYear()};
+  var card={v:1,t:cur.title,a:cur.artist,c:cur.yt?"https://i.ytimg.com/vi/"+cur.yt+"/hqdefault.jpg":"",y:cur.yt||"",m:$("pcMsg").value.trim()||cur.line||"",to:$("pcTo").value.trim(),s:cur.album,st:"w",d:clock().getDate()+" "+["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"][clock().getMonth()]+" "+clock().getFullYear()};
   return new URL(POSTCARD_PAGE,location.href).href.split("#")[0].split("?")[0]+(extra||"")+"#"+b64url(unescape(encodeURIComponent(JSON.stringify(card))));
 }
 function refreshPreview(now){
