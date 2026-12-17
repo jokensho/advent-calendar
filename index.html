@@ -153,7 +153,7 @@ body.houses .orn .chimney{position:absolute;top:-28%;right:14%;width:13%;height:
    seconds, line the caption shown in the song view, yt the verified
    YouTube video id or null when none was found, yr the year the song was
    first released (ed:1 marks a door where only the year of the shown
-   edition is known, and the view says so), bc a
+   edition is known, and the view then shows no year), bc a
    direct Bandcamp link shown only when the song is actually there. The sequence is a
    designed advent arc, not playlist order: week one the cold setting in,
    mid-month the lights coming on, the last week Christmas proper, Sundays
@@ -315,7 +315,7 @@ function openDoor(d){
   if(opened.indexOf(d.n)<0){opened.push(d.n);save(opened)}
   $("dDoor").textContent="Door "+d.n+" of 24, December "+d.n+(d.n===24?", Christmas Eve":"");
   $("dTitle").textContent=d.title;
-  $("dMeta").textContent=d.artist+"  |  "+d.album+(d.yr?"  |  "+d.yr+(d.ed?" (this edition)":" (first released)"):"")+"  |  "+fmt(d.sec);
+  $("dMeta").textContent=d.artist+"  |  "+d.album+(d.yr&&!d.ed?"  |  "+d.yr:"")+"  |  "+fmt(d.sec);
   $("dLine").textContent=d.line||"";
   var p=$("dPlayer");p.innerHTML="";p.className="player";
   if(d.yt){
