@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>A postcard from Wonderland</title>
+    <style>
+      :root {
+        --paper: #f8f1e1;
+        --ink: #2b2118;
+        --blue: #2f3d66;
+        --rust: #d96b3d;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        grid-template-rows: 1fr auto;
+        justify-items: center;
+        background:
+          radial-gradient(ellipse at 50% 35%, rgba(255, 235, 200, 0.25), transparent 70%),
+          repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.06) 0 2px, transparent 2px 46px),
+          linear-gradient(#94623f, #744a2f);
+        font-family: Georgia, "Times New Roman", serif;
+        color: var(--ink);
+      }
+      main {
+        width: min(94vw, 760px);
+        padding: 4vh 0 2vh;
+        align-self: center;
+      }
+      .scene {
+        perspective: 1600px;
+      }
+      .card {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 3 / 2;
+        transform-style: preserve-3d;
+        transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1);
+        transform: rotate(-1.2deg);
+        cursor: pointer;
+        outline-offset: 6px;
+      }
+      .card.flipped {
+        transform: rotate(0.8deg) rotateY(180deg);
+      }
+      .face {
+        position: absolute;
+        inset: 0;
+        background: var(--paper);
+        border-radius: 8px;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+        backface-visibility: hidden;
+        overflow: hidden;
+      }
+      .front {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+      .cover {
+        position: absolute;
+        inset: 14px 14px 64px;
+        background: linear-gradient(160deg, #2c4a6e, #6a8fb3 55%, #e6d6b4) center / cover;
+        border-radius: 4px;
+        display: grid;
+        place-items: center;
+        font:
+          italic clamp(3rem, 12vw, 6rem) Georgia,
+          serif;
+        color: rgba(248, 241, 225, 0.9);
+      }
+      .caption {
+        position: absolute;
+        left: 18px;
+        right: 18px;
+        bottom: 14px;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: baseline;
+      }
+      .caption b {
+        font:
+          italic 400 clamp(1.1rem, 3.6vw, 1.7rem) Georgia,
+          serif;
+        overflow-wrap: anywhere;
+        min-width: 0;
+      }
+      .cover.word {
+        font:
+          italic 400 clamp(0.95rem, 4vw, 1.5rem) Georgia,
+          serif;
+        padding: 0 16px;
+        text-align: center;
+        overflow-wrap: anywhere;
+      }
+      .caption span {
+        color: #6a5a40;
+        font-size: clamp(0.8rem, 2.4vw, 1rem);
+        white-space: nowrap;
+      }
+      .back {
+        transform: rotateY(180deg);
+      }
+      .rule {
+        position: absolute;
+        left: 55%;
+        top: 6%;
+        bottom: 6%;
+        width: 1px;
+        background: #cbbd9b;
+      }
+      .msg {
+        position: absolute;
+        left: 5%;
+        top: 8%;
+        width: 46%;
+        font-family: "Segoe Script", "Bradley Hand", "Comic Sans MS", cursive;
+        font-size: clamp(0.85rem, 2.9vw, 1.3rem);
+        line-height: 1.55;
+        color: var(--blue);
+        overflow-wrap: anywhere;
+      }
+      .addr {
+        position: absolute;
+        left: 59%;
+        right: 5%;
+        bottom: 12%;
+        font-size: clamp(0.7rem, 2.2vw, 0.95rem);
+        line-height: 2;
+        color: #6a5a40;
+      }
+      .addr div {
+        border-bottom: 1px solid #cbbd9b;
+        min-height: 1.6em;
+      }
+      .stamp {
+        position: absolute;
+        right: 5%;
+        top: 7%;
+        width: clamp(60px, 15%, 96px);
+        aspect-ratio: 4 / 5;
+        background: var(--rust);
+        padding: 5px;
+        -webkit-mask: radial-gradient(circle at 4px 4px, transparent 3px, #000 3.5px) 0 0 / 8px 8px;
+        mask: radial-gradient(circle at 4px 4px, transparent 3px, #000 3.5px) 0 0 / 8px 8px;
+      }
+      .stamp div {
+        width: 100%;
+        height: 100%;
+        background: #f3d9a6;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        font-size: clamp(0.6rem, 1.9vw, 0.8rem);
+        color: #7a3b1a;
+        line-height: 1.15;
+        padding: 3px;
+      }
+      .stamp b {
+        display: block;
+        font-size: clamp(0.9rem, 3vw, 1.4rem);
+      }
+      .pm {
+        position: absolute;
+        right: 16%;
+        top: 6%;
+        width: clamp(70px, 19%, 120px);
+        aspect-ratio: 1;
+        border: 2px solid rgba(60, 50, 40, 0.5);
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        font:
+          clamp(0.5rem, 1.7vw, 0.7rem) "Courier New",
+          monospace;
+        letter-spacing: 0.08em;
+        color: rgba(60, 50, 40, 0.65);
+        transform: rotate(-14deg);
+      }
+      .actions {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 22px 0 6px;
+      }
+      .btn {
+        font: inherit;
+        color: var(--paper);
+        background: var(--blue);
+        border: 0;
+        border-radius: 999px;
+        padding: 10px 22px;
+        cursor: pointer;
+        text-decoration: none;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      }
+      .btn.quiet {
+        background: rgba(248, 241, 225, 0.92);
+        color: var(--ink);
+      }
+      .btn:focus-visible,
+      .card:focus-visible {
+        outline: 3px solid #ffd27a;
+      }
+      #player {
+        margin: 18px auto 0;
+        width: min(100%, 640px);
+        aspect-ratio: 16 / 9;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #000;
+        display: none;
+      }
+      #player.on {
+        display: block;
+      }
+      #player iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+      .hint,
+      footer {
+        text-align: center;
+        color: #f6e9d2;
+        font-size: 0.95rem;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        margin: 10px 14px;
+      }
+      footer {
+        padding-bottom: 18px;
+        opacity: 0.85;
+      }
+      footer a {
+        color: inherit;
+      }
+      .bad {
+        background: var(--paper);
+        padding: 28px;
+        border-radius: 8px;
+        text-align: center;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+      }
+      body.embed {
+        min-height: 0;
+        overflow: hidden;
+        display: block;
+      }
+      body.embed main {
+        padding: 12px 0 0;
+      }
+      body.embed footer,
+      body.embed .hint,
+      body.embed .actions,
+      body.embed #player {
+        display: none;
+      }
+
+      /* Winter: the same card in night blue, for Christmas. Only the dressing changes; the plain
+         card above keeps rendering exactly as it always did. */
+      body.winter {
+        background:
+          radial-gradient(ellipse at 50% 35%, rgba(150, 190, 235, 0.16), transparent 70%),
+          repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 46px),
+          linear-gradient(#0d1b38, #22406e);
+      }
+      .card.winter .face {
+        background: linear-gradient(165deg, #1d3157, #24406e 60%, #2c4f80);
+        outline: 2px dashed rgba(242, 233, 216, 0.45);
+        outline-offset: -10px;
+      }
+      .card.winter .caption b {
+        color: #f2e9d8;
+      }
+      .card.winter .caption span {
+        color: #b9c9dd;
+      }
+      .card.winter .face::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          radial-gradient(2.5px 2.5px at 22px 34px, rgba(255, 255, 255, 0.75) 45%, transparent 50%),
+          radial-gradient(2px 2px at 92px 88px, rgba(255, 255, 255, 0.6) 45%, transparent 50%),
+          radial-gradient(1.5px 1.5px at 152px 20px, rgba(255, 255, 255, 0.7) 45%, transparent 50%),
+          radial-gradient(2px 2px at 212px 112px, rgba(255, 255, 255, 0.55) 45%, transparent 50%),
+          radial-gradient(1.5px 1.5px at 62px 146px, rgba(255, 255, 255, 0.65) 45%, transparent 50%);
+        background-size: 240px 170px;
+        animation: snowfall 16s linear infinite;
+      }
+      @keyframes snowfall {
+        to {
+          background-position:
+            0 340px,
+            0 170px,
+            0 510px,
+            0 170px,
+            0 340px;
+        }
+      }
+      .card.winter .cover {
+        inset: 64px 14px 30%;
+        box-shadow: 0 0 0 2px rgba(242, 233, 216, 0.35);
+      }
+      .card.winter .caption {
+        top: 14px;
+        bottom: auto;
+      }
+      .card.winter .caption span {
+        color: #b9c6e2;
+      }
+      .card.winter .front::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 30%;
+        pointer-events: none;
+        background:
+          radial-gradient(130px 42px at 20% 100%, #eef4fc 98%, transparent 100%),
+          radial-gradient(170px 56px at 62% 100%, #e9f1fb 98%, transparent 100%),
+          radial-gradient(120px 38px at 90% 100%, #eef4fc 98%, transparent 100%),
+          linear-gradient(transparent 48%, #e9f1fb 49%),
+          radial-gradient(26px 26px at 76% 12%, #f4eccf 60%, transparent 66%),
+          conic-gradient(from 170deg at 50% 0%, transparent 0deg, #1e4a38 0deg 20deg, transparent 20deg) 12%
+            0 / 64px 100% no-repeat,
+          conic-gradient(from 170deg at 50% 0%, transparent 0deg, #173d2e 0deg 20deg, transparent 20deg) 44%
+            0 / 60px 100% no-repeat,
+          conic-gradient(from 170deg at 50% 0%, transparent 0deg, #22553f 0deg 20deg, transparent 20deg) 82%
+            0 / 56px 100% no-repeat;
+      }
+      .card.winter .rule {
+        background: rgba(242, 233, 216, 0.4);
+      }
+      .card.winter .msg {
+        color: #dbe7fa;
+      }
+      .card.winter .addr {
+        color: #c9d5ee;
+      }
+      .card.winter .addr div {
+        border-bottom-color: rgba(242, 233, 216, 0.35);
+      }
+      .card.winter .stamp {
+        background: #b23a2c;
+      }
+      .card.winter .stamp div {
+        background: #f2e9d8;
+      }
+      .card.winter .pm {
+        border-color: rgba(242, 233, 216, 0.55);
+        color: rgba(242, 233, 216, 0.85);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .card {
+          transition: none;
+        }
+        .card.winter .face::after {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="main"></main>
+    <footer>
+      A postcard made with Wonderland, a personal music home page. Nothing about this card was sent to a
+      server: the card is the link.
+    </footer>
+    <script type="module">
+      import { decodeCard, searchLinks } from "./js/postcard.js";
+      var main = document.getElementById("main");
+      var params = new URLSearchParams(location.search);
+      if (params.get("embed")) document.body.classList.add("embed");
+      // Opened straight from disk: the card still reads, but the Play it button (YouTube) will not
+      // play from file://. Show how to serve the folder. Never appears over http.
+      if (location.protocol === "file:") {
+        var s = document.createElement("div");
+        s.setAttribute("role", "note");
+        s.setAttribute("aria-label", "The Play it button needs a local server");
+        s.style.cssText =
+          "margin:12px auto 0;padding:10px 14px;max-width:560px;background:#fff8e7;color:#231a10;" +
+          "border:1px solid #d96b3d;border-radius:8px;font:13px/1.5 Georgia,serif";
+        var p = document.createElement("pre");
+        p.style.cssText = "margin:6px 0 0;font-size:12px;white-space:pre-wrap";
+        p.textContent =
+          'cd "' +
+          decodeURIComponent(location.pathname.replace(/\/[^\/]*$/, "")) +
+          '"\n' +
+          "python3 -m http.server 8099 --bind 127.0.0.1\n" +
+          "open  http://127.0.0.1:8099/" +
+          location.pathname.split("/").pop() +
+          location.hash;
+        s.appendChild(
+          document.createTextNode(
+            "Opened from disk, so the Play it button will not work: YouTube refuses to play inside a file:// page. Serve the folder and open the link from there:"
+          )
+        );
+        s.appendChild(p);
+        document.body.appendChild(s);
+      }
+      var r = decodeCard(location.hash);
+      function t(tag, cls, text) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text !== undefined) e.textContent = text;
+        return e;
+      }
+      if (!r.ok) {
+        var bad = t("div", "bad");
+        bad.appendChild(t("h1", "", "No postcard here"));
+        bad.appendChild(t("p", "", r.reason + " Ask whoever sent it to send the link again."));
+        main.appendChild(bad);
+      } else {
+        var c = r.card;
+        var winter = c.st === "w";
+        document.title = c.t + " (a postcard)";
+        if (winter) document.body.classList.add("winter");
+        var scene = t("div", "scene"),
+          card = t("article", winter ? "card winter" : "card");
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-label", "Postcard about " + c.t + ". Press to turn it over.");
+        var front = t("div", "face front"),
+          cover = t(
+            "div",
+            "cover" + (c.c ? "" : " word"),
+            c.c ? "" : c.k === "playlist" ? c.t : c.t.charAt(0)
+          );
+        if (c.c) cover.style.backgroundImage = 'url("' + c.c.replace(/"/g, "%22") + '")';
+        front.appendChild(cover);
+        var cap = t("div", "caption");
+        cap.appendChild(t("b", "", c.t));
+        cap.appendChild(t("span", "", c.a || "Turn me over"));
+        front.appendChild(cap);
+        var back = t("div", "face back");
+        back.appendChild(t("div", "rule"));
+        back.appendChild(t("div", "msg", c.m || "Listen to this one."));
+        var stamp = t("div", "stamp"),
+          inner = t("div");
+        inner.appendChild(t("span", "", c.s || "music"));
+        stamp.appendChild(inner);
+        back.appendChild(stamp);
+        var pm = t("div", "pm");
+        pm.innerHTML = "WONDERLAND<br>";
+        pm.appendChild(document.createTextNode(c.d || ""));
+        back.appendChild(pm);
+        var addr = t("div", "addr");
+        addr.appendChild(t("div", "", c.to ? "To: " + c.to : ""));
+        addr.appendChild(t("div", "", c.a ? "About: " + c.a : ""));
+        addr.appendChild(t("div", "", c.t));
+        back.appendChild(addr);
+        card.appendChild(front);
+        card.appendChild(back);
+        scene.appendChild(card);
+        main.appendChild(scene);
+        if (params.get("flip")) card.classList.add("flipped");
+        main.appendChild(t("p", "hint", "Press the card to turn it over."));
+        var actions = t("div", "actions");
+        if (c.y) {
+          var play = t("button", "btn", "Play it");
+          play.addEventListener("click", function () {
+            var p = document.getElementById("player");
+            p.innerHTML = "";
+            var f = document.createElement("iframe");
+            f.src = "https://www.youtube-nocookie.com/embed/" + c.y + "?autoplay=1&rel=0";
+            f.title = "Player: " + c.t;
+            f.allow = "autoplay; encrypted-media; fullscreen";
+            f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+            p.appendChild(f);
+            p.className = "on";
+            play.textContent = "Playing";
+          });
+          actions.appendChild(play);
+        } else {
+          searchLinks(c).forEach(function (l) {
+            var a = t("a", "btn quiet", "Find it on " + l[0]);
+            a.href = l[1];
+            a.target = "_blank";
+            a.rel = "noopener";
+            actions.appendChild(a);
+          });
+        }
+        main.appendChild(actions);
+        var player = t("div");
+        player.id = "player";
+        main.appendChild(player);
+        function flip() {
+          card.classList.toggle("flipped");
+        }
+        card.addEventListener("click", flip);
+        card.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            flip();
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
