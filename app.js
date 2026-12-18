@@ -165,6 +165,9 @@ function drawGift(){
 }
 $("gift").addEventListener("click",function(){
   if(!giftOpen()){toast("The gift opens on 25 December");return}
+  $("gDoor").textContent="Christmas Day";
+  $("gTitle").textContent="The whole calendar, in one go";
+  $("gLine").textContent="All twenty-four songs in door order, one after another. Merry Christmas.";
   var ids=DOORS.filter(function(d){return d.yt}).map(function(d){return d.yt});
   var f=document.createElement("iframe");
   f.title="All twenty-four songs on YouTube";
