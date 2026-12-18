@@ -1,0 +1,196 @@
+/* 24 Songs, a single-song advent calendar: 24 ornaments hanging from a pine garland.
+   One song behind each door, December 1 to 24. Self-contained page: all CSS,
+   JS and data are inline. YouTube embeds need http, see the banner shown on
+   file://. Test hooks: ?d=2026-12-24 pretends today is that date, ?peek=1
+   opens every door. */
+*{box-sizing:border-box}
+:root{--bg1:#0a2019;--bg2:#0f2c22;--panel:#0f2c22;--snow:#f2eee3;--ink:#f2eee3;--dim:#b9c9bb;--amber:#ffc46b;--amberlit:#ffe3a1;--link:#ffd58f;--berry:#c95877}
+html{background:var(--bg1)}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.55 "Avenir Next","Segoe UI",system-ui,sans-serif;background:radial-gradient(120% 70% at 50% -10%,#173a2d 0%,transparent 60%),linear-gradient(180deg,var(--bg1),var(--bg2) 75%,#123324);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--link)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:8px}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.wrap{position:relative;z-index:2;max-width:1080px;margin:0 auto;padding:8px clamp(16px,4vw,36px) 70px}
+.head{margin:clamp(20px,5vw,46px) 0 4px;text-align:center}
+h1{margin:0;font-weight:400;font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;font-size:clamp(2.5rem,10vw,5rem);line-height:1;letter-spacing:-.01em}
+h1 em{color:var(--amber);font-style:italic}
+.sub{margin:16px auto 0;color:var(--dim);font:italic clamp(1.05rem,3.6vw,1.25rem)/1.5 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;max-width:44ch}
+[hidden]{display:none}
+.about{margin:10px auto 0;max-width:46ch;font-size:.9rem;color:var(--dim)}
+.about summary{display:inline-block;cursor:pointer;color:var(--link);list-style:none}
+.about summary::-webkit-details-marker{display:none}
+.about summary::after{content:" \25BE"}
+.about[open] summary::after{content:" \25B4"}
+.about .aboutbody p{margin:8px 0 0;font:italic 1rem/1.5 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+.status{margin:22px 0 0;display:flex;flex-direction:column;align-items:center;gap:9px}
+.status .today{font:italic 1.5rem/1 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:var(--amber)}
+.status .dots{display:flex;gap:4px}
+.status .dots i{width:8px;height:8px;border-radius:50%;border:1px solid rgba(255,255,255,.3)}
+.status .dots i.avail{border-color:var(--amber)}
+.status .dots i.open{background:var(--amber);border-color:var(--amber);box-shadow:0 0 6px rgba(255,196,107,.6)}
+.status .tally{color:var(--dim);font-size:.88rem}
+.status .next{color:var(--ink);font-size:.9rem;font-style:italic;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+.foot{margin:34px 0 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;color:var(--dim);font-size:.88rem}
+.foot label{display:inline-flex;gap:8px;align-items:center;cursor:pointer}
+.foot input{accent-color:var(--amber);width:1rem;height:1rem}
+.foot .key{flex:1 1 280px}
+.foot button{border:0;background:none;color:var(--link);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+/* The garland the ornaments hang from */
+.lights{position:relative;z-index:1;height:34px;margin:0 calc(-1 * clamp(16px,4vw,36px)) -20px;background:
+  radial-gradient(circle at 12px 18px,#ffc561 0 4px,transparent 5px) 0 0/48px 34px,
+  radial-gradient(circle at 36px 22px,#d4486e 0 4px,transparent 5px) 0 0/48px 34px,
+  radial-gradient(circle at 24px 14px,#8fe0c3 0 3.5px,transparent 4.5px) 0 0/48px 34px;
+  filter:drop-shadow(0 0 5px #ffc56199)}
+.garland{position:relative;height:22px;margin-top:14px;background:
+  radial-gradient(26px 13px at 13px 22px,#2c5a44 0 12px,transparent 13px) 0 0/52px 22px repeat-x,
+  radial-gradient(26px 11px at 39px 22px,#1e4633 0 10px,transparent 11px) 0 0/52px 22px repeat-x;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+.ornaments{display:grid;grid-template-columns:repeat(3,1fr);gap:6px clamp(8px,2vw,20px);padding:0 0 30px}
+@media (min-width:560px){.ornaments{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:860px){.ornaments{grid-template-columns:repeat(6,1fr)}}
+.cell{display:flex;justify-content:center}
+.cell:nth-child(3n+1){padding-top:10px}
+.cell:nth-child(3n+2){padding-top:0}
+.cell:nth-child(3n){padding-top:22px}
+.orn{position:relative;border:0;background:none;padding:34px 0 0;cursor:pointer;color:inherit;font:inherit}
+.orn .thread{position:absolute;left:50%;top:0;width:2px;height:34px;background:linear-gradient(#6b5a33,#8a7442)}
+.orn .ball{position:relative;display:grid;place-items:center;width:clamp(70px,17vw,104px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 28%,#3f7a5f,#1d4a37 62%,#123427);box-shadow:inset 0 -8px 14px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.35);color:var(--snow);font:italic 700 clamp(1.3rem,3.4vw,1.9rem)/1 Georgia,serif;transition:box-shadow .5s,background .5s}
+.orn .ball::before{content:"";position:absolute;top:-7px;left:50%;transform:translateX(-50%);width:14px;height:12px;border-radius:4px 4px 0 0;background:#8a7442}
+.orn:hover .ball,.orn:focus-visible .ball{background:radial-gradient(circle at 34% 28%,#4e9170,#22604a 62%,#17452f)}
+.orn.ready .ball{background:radial-gradient(circle at 34% 28%,#e8bd6d,#c99340 60%,#8a5c22);color:#2a1a05;box-shadow:inset 0 -8px 14px rgba(90,50,0,.4),0 0 20px 3px rgba(255,196,107,.4)}
+.orn.ready:not(.opened):not(.today) .ball{animation:glow 4.8s ease-in-out infinite;animation-delay:var(--d,0s)}
+.orn.opened .ball{background:radial-gradient(circle at 34% 28%,#fff3cf,#ffd894 62%,#d9a648);color:#2a1a05;box-shadow:inset 0 -8px 14px rgba(90,50,0,.35),0 0 26px 5px rgba(255,196,107,.5)}
+.orn.opened .ball::after{content:"\266B";position:absolute;font-size:.62em;font-style:normal;top:6%;right:11%;color:#6b3d05}
+.orn.today .ball{outline:3px solid var(--snow);outline-offset:4px}
+.orn.locked{cursor:default}
+.orn.locked .ball{background:radial-gradient(circle at 34% 28%,#28493b,#16302a 62%,#0d221c);color:#8fa298;box-shadow:inset 0 -8px 14px rgba(0,0,0,.4)}
+@keyframes swing{0%{transform:rotate(0)}22%{transform:rotate(8deg)}50%{transform:rotate(-6deg)}76%{transform:rotate(2.5deg)}100%{transform:rotate(0)}}
+.orn.swing{transform-origin:50% 0;animation:swing .42s ease-in-out}
+@keyframes glow{0%,100%{box-shadow:inset 0 -8px 14px rgba(90,50,0,.4),0 0 12px 2px rgba(255,196,107,.3)}50%{box-shadow:inset 0 -8px 14px rgba(90,50,0,.4),0 0 30px 8px rgba(255,196,107,.62)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;background:#041612;color:var(--snow);border:1px solid rgba(255,255,255,.3);padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.on{opacity:1}
+/* The banner the page shows when opened straight from disk */
+.servernote{position:relative;z-index:9;background:#fff8e7;color:#231a10;border-bottom:2px solid #d96b3d;padding:12px 16px;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+.servernote .dismiss{float:right;border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:inherit;margin-left:12px}
+.servernote p{margin:0 0 8px}
+.servernote pre{margin:8px 0 0;padding:10px;background:#f3ead6;border-radius:6px;overflow-x:auto;font-size:13px}
+/* Song view */
+dialog{border:0;padding:0;border-radius:22px;max-width:min(600px,94vw);max-height:92vh;overflow:auto;width:100%;background:var(--panel);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(2,12,9,.74)}
+.sheet{padding:clamp(18px,4vw,26px)}
+.sheet .doorline{margin:0 0 2px;color:var(--amber);font-size:.92rem}
+.sheet h2{margin:2px 0 6px;font-weight:400;font-style:italic;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:clamp(1.35rem,4vw,1.7rem);line-height:1.2}
+.sheet .meta{margin:0 0 10px;color:var(--dim)}
+.sheet .line{margin:0 0 14px;font-style:italic;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:1.04rem;color:var(--amber)}
+.sheet .player{margin:14px 0 6px}
+.sheet .player iframe{width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:12px;display:block}
+/* Minimized player: the dialog becomes a bar along the bottom edge. The iframe is never
+   moved or recreated, so the song keeps playing where it is. */
+dialog.mini{z-index:15;position:fixed;inset:auto 0 0 0;margin:0 auto;transform:none;width:min(720px,100%);max-width:none;max-height:none;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.5)}
+dialog.mini::backdrop{background:rgba(2,12,9,.25)}
+dialog.mini .doorline,dialog.mini .meta,dialog.mini .line,dialog.mini .links,dialog.mini .fallback,dialog.mini .hint,dialog.mini .acts{display:none}
+.bcover{aspect-ratio:16/9;border-radius:12px;margin:8px 0 6px;background:linear-gradient(160deg,#2c4a6e,#6a8fb3 55%,#e6d6b4) center/cover}
+.bnote{margin:6px 0 0;color:var(--dim);font-size:.9rem;text-align:center}
+.pill.warmpill{background:var(--amber);border-color:var(--amber);color:#26170a;padding:10px 20px}
+.pill.warmpill:hover{background:var(--amberlit)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body.has-mini .wrap{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+.acts{margin:14px 0 0;text-align:center}
+.close.minb{right:56px}
+.minb .i-max{display:none}
+dialog.mini .minb .i-min{display:none}
+dialog.mini .minb .i-max{display:block}
+.minb svg{display:block;margin:auto}
+.sheet h2{padding-right:92px}
+.miniartist{display:none;margin:0;color:var(--dim);font-size:.9rem}
+.sheet label{font-size:.95rem;font-weight:600}
+.sheet .opt{font-weight:400;color:var(--dim)}
+.sheet textarea,.sheet input[type=text]{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.35);border-radius:12px;color:inherit;padding:9px 12px;font:inherit;resize:vertical}
+.count{margin:4px 0 8px;font-size:.85rem;color:var(--dim)}
+.pcsheet{display:flex;flex-direction:column;gap:2px}
+.pcsheet h2{margin:0}
+.pcsheet .meta{margin:0 0 10px}
+.pcsheet input[type=text]{margin:0 0 8px}
+.pcframe{width:100%;aspect-ratio:3/2.2;border:0;border-radius:12px;margin:6px 0;background:#1a2f4f}
+.pcbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0 2px}
+.pcbtns .pill{padding:10px 20px}
+.pcfoot{text-align:center;margin:6px 0 0}
+#pcLink{margin:6px 0 0}
+dialog#cardDlg{max-width:min(560px,94vw)}
+/* The minimized player is always a bar along the bottom edge, clear of the home indicator */
+dialog.mini .sheet{display:grid;grid-template-columns:clamp(124px,26vw,190px) 1fr;gap:2px 14px;align-items:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+dialog.mini .sheet .player{grid-row:1/3;margin:0}
+dialog.mini h2{font-size:1rem;line-height:1.25;padding-right:84px;margin:0}
+dialog.mini .miniartist{display:block}
+dialog.mini .close{top:8px}
+/* Phones: the song view and the postcard view are sheets from the bottom edge */
+@media (max-width:560px){
+  .head{margin-top:14px}
+  .sub{font-size:.98rem;margin-top:10px}
+  .status{margin-top:14px;gap:7px}
+  dialog:not(.mini){inset:auto 0 0 0;margin:0;width:100%;max-width:none;max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0}
+  .sheet{padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
+  .sheet .doorline{font-size:.85rem}
+  .sheet h2{font-size:1.25rem;margin:0 0 4px}
+  .sheet .meta{font-size:.88rem;margin-bottom:6px}
+  .sheet .line{margin-bottom:8px}
+  .sheet .player{margin:6px 0 2px}
+  .links{justify-content:stretch;gap:8px}
+  .links a{flex:1 1 auto;text-align:center;padding:9px 12px}
+  dialog.mini .sheet{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+}
+/* Collapsible hint for embed-blocked videos */
+details.hint{margin:12px 0 0;font-size:.92rem;color:var(--dim)}
+details.hint summary{cursor:pointer;color:var(--link)}
+/* Houses instead of ornament balls */
+body.houses .orn .ball{border-radius:6px 6px 4px 4px}
+body.houses .orn .ball::before{display:none}
+body.houses .orn .roof{position:absolute;left:-6%;right:-6%;top:-32%;height:38%;clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(#eef6f8 0 26%,#b3452e 26%)}
+body.houses .orn .chimney{position:absolute;top:-28%;right:14%;width:13%;height:20%;background:#7a4a3a;border-radius:2px 2px 0 0}
+/* An opened door wears the song's YouTube thumbnail, with the number in the glow colour */
+.orn.opened .ball.cover{background-size:cover;background-position:center;color:var(--amberlit);text-shadow:0 0 8px rgba(255,196,107,.95),0 0 3px #000,0 1px 4px #000,0 0 2px #000}
+.orn.opened .ball.cover::after{display:none}
+.savedrow{margin:6px 0 10px}
+.giftrow{display:flex;justify-content:center;margin:0 0 26px}
+.parcel{border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:center;padding:10px}
+.parcel .box{position:relative;display:block;width:92px;height:78px;margin:18px auto 8px;border-radius:6px;box-shadow:0 4px 10px rgba(0,0,0,.4);background:
+  linear-gradient(90deg,transparent calc(50% - 7px),#ffd88a calc(50% - 7px) calc(50% + 7px),transparent calc(50% + 7px)),
+  linear-gradient(transparent 36%,#ffd88a 36% 50%,transparent 50%),
+  linear-gradient(#b3452e,#8f3322)}
+.parcel .bow{position:absolute;top:-17px;left:50%;width:46px;height:22px;transform:translateX(-50%);background:
+  radial-gradient(circle at 26% 62%,transparent 0 5px,#ffd88a 6px 10px,transparent 11px),
+  radial-gradient(circle at 74% 62%,transparent 0 5px,#ffd88a 6px 10px,transparent 11px)}
+.parcel .gcap{display:block;font:italic 1.05rem/1.3 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:var(--amber)}
+.parcel.locked .box{filter:saturate(.3) brightness(.55)}
+.parcel.locked .gcap{color:var(--dim)}
+.parcel.open .box{box-shadow:0 0 22px 5px rgba(255,196,107,.5)}
+.parcel.open:not(:hover):not(:focus-visible) .box{animation:glow 4.8s ease-in-out infinite}
+.tracklist{margin:10px 0 0;padding-left:1.6rem;color:var(--dim);font-size:.9rem;columns:2 220px;column-gap:24px}
+.tracklist li{break-inside:avoid;padding:1px 0}
+.savedrow .lights.thin{transform:scale(.7);transform-origin:50% 0;margin-bottom:-10px}
+.savedbox summary{display:block;list-style:none;text-align:center;cursor:pointer;margin-bottom:12px}
+.savedbox summary::-webkit-details-marker{display:none}
+.savedbox summary h2{display:inline;margin:0;font:italic 400 1.5rem/1.2 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:var(--amber)}
+.savedbox summary h2 span{color:var(--dim);font-size:.95rem}
+.savedbox summary::after{content:" \25BE";color:var(--amber)}
+.savedbox[open] summary::after{content:" \25B4"}
+.savedlist{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.stile{display:flex;flex-direction:column;width:170px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);border-radius:14px;overflow:hidden;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.stile:hover{background:rgba(255,255,255,.1)}
+.stile .art{aspect-ratio:16/9;background:linear-gradient(160deg,#2c4a6e,#6a8fb3 55%,#e6d6b4) center/cover}
+.stile .t{padding:8px 10px 0;color:var(--amber);font-size:.8rem}
+.stile .s{padding:2px 10px 10px;font-size:.9rem;line-height:1.35}
+.orn .badge{position:absolute;right:-2px;bottom:2px;width:1.3rem;height:1.3rem;display:grid;place-items:center;border-radius:50%;background:#26170a;color:var(--amber);font-size:.8rem;box-shadow:0 0 0 1px var(--amber)}
+.sheet .fallback{margin:14px 0 6px;padding:12px 14px;border:1px solid rgba(255,255,255,.25);border-radius:12px}
+.sheet .fallback p{margin:0 0 6px}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 0;justify-content:center}
+.links a{display:inline-block;text-decoration:none;padding:8px 15px;border-radius:999px;font-size:.93rem;font-weight:600}
+.links a.warm{background:var(--amber);color:#26170a}
+.links a.quiet{border:1px solid rgba(255,255,255,.45);color:var(--ink)}
+.links a:hover{background:rgba(255,255,255,.14)}
+.links a.warm:hover{background:var(--amberlit)}
+.close{position:absolute;top:10px;right:12px;border:0;background:rgba(255,255,255,.12);color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:1.25rem;line-height:1;cursor:pointer}
+.close:hover{background:rgba(255,255,255,.22)}
+.pill{border:1px solid rgba(255,255,255,.45);background:none;color:inherit;border-radius:999px;padding:8px 15px;font:inherit;font-size:.93rem;font-weight:600;cursor:pointer}
+.pill:hover{background:rgba(255,255,255,.14)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
