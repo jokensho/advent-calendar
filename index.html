@@ -23,6 +23,12 @@ h1{margin:0;font-weight:400;font-family:"Iowan Old Style","Palatino Linotype",Pa
 h1 em{color:var(--amber);font-style:italic}
 .sub{margin:16px auto 0;color:var(--dim);font:italic clamp(1.05rem,3.6vw,1.25rem)/1.5 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;max-width:44ch}
 [hidden]{display:none}
+.about{margin:10px auto 0;max-width:46ch;font-size:.9rem;color:var(--dim)}
+.about summary{display:inline-block;cursor:pointer;color:var(--link);list-style:none}
+.about summary::-webkit-details-marker{display:none}
+.about summary::after{content:" \25BE"}
+.about[open] summary::after{content:" \25B4"}
+.about .aboutbody p{margin:8px 0 0;font:italic 1rem/1.5 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
 .status{margin:22px 0 0;display:flex;flex-direction:column;align-items:center;gap:9px}
 .status .today{font:italic 1.5rem/1 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:var(--amber)}
 .status .dots{display:flex;gap:4px}
@@ -152,9 +158,31 @@ body.houses .orn .chimney{position:absolute;top:-28%;right:14%;width:13%;height:
 .orn.opened .ball.cover{background-size:cover;background-position:center;color:var(--amberlit);text-shadow:0 0 8px rgba(255,196,107,.95),0 0 3px #000,0 1px 4px #000,0 0 2px #000}
 .orn.opened .ball.cover::after{display:none}
 .savedrow{margin:6px 0 10px}
-.savedrow h2{margin:0 0 12px;font:italic 400 1.35rem/1.2 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:var(--amber)}
-.savedlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
-.stile{display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);border-radius:14px;overflow:hidden;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.giftrow{display:flex;justify-content:center;margin:0 0 26px}
+.parcel{border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:center;padding:10px}
+.parcel .box{position:relative;display:block;width:92px;height:78px;margin:18px auto 8px;border-radius:6px;box-shadow:0 4px 10px rgba(0,0,0,.4);background:
+  linear-gradient(90deg,transparent calc(50% - 7px),#ffd88a calc(50% - 7px) calc(50% + 7px),transparent calc(50% + 7px)),
+  linear-gradient(transparent 36%,#ffd88a 36% 50%,transparent 50%),
+  linear-gradient(#b3452e,#8f3322)}
+.parcel .bow{position:absolute;top:-17px;left:50%;width:46px;height:22px;transform:translateX(-50%);background:
+  radial-gradient(circle at 26% 62%,transparent 0 5px,#ffd88a 6px 10px,transparent 11px),
+  radial-gradient(circle at 74% 62%,transparent 0 5px,#ffd88a 6px 10px,transparent 11px)}
+.parcel .gcap{display:block;font:italic 1.05rem/1.3 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:var(--amber)}
+.parcel.locked .box{filter:saturate(.3) brightness(.55)}
+.parcel.locked .gcap{color:var(--dim)}
+.parcel.open .box{box-shadow:0 0 22px 5px rgba(255,196,107,.5)}
+.parcel.open:not(:hover):not(:focus-visible) .box{animation:glow 4.8s ease-in-out infinite}
+.tracklist{margin:10px 0 0;padding-left:1.6rem;color:var(--dim);font-size:.9rem;columns:2 220px;column-gap:24px}
+.tracklist li{break-inside:avoid;padding:1px 0}
+.savedrow .lights.thin{transform:scale(.7);transform-origin:50% 0;margin-bottom:-10px}
+.savedbox summary{display:block;list-style:none;text-align:center;cursor:pointer;margin-bottom:12px}
+.savedbox summary::-webkit-details-marker{display:none}
+.savedbox summary h2{display:inline;margin:0;font:italic 400 1.5rem/1.2 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:var(--amber)}
+.savedbox summary h2 span{color:var(--dim);font-size:.95rem}
+.savedbox summary::after{content:" \25BE";color:var(--amber)}
+.savedbox[open] summary::after{content:" \25B4"}
+.savedlist{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.stile{display:flex;flex-direction:column;width:170px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);border-radius:14px;overflow:hidden;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .stile:hover{background:rgba(255,255,255,.1)}
 .stile .art{aspect-ratio:16/9;background:linear-gradient(160deg,#2c4a6e,#6a8fb3 55%,#e6d6b4) center/cover}
 .stile .t{padding:8px 10px 0;color:var(--amber);font-size:.8rem}
@@ -180,15 +208,31 @@ body.houses .orn .chimney{position:absolute;top:-28%;right:14%;width:13%;height:
 <div class="wrap">
   <header class="head">
     <h1><em>24</em> Songs</h1>
-    <p class="sub">One song behind each of twenty-four doors, from the first of December to Christmas Eve. Doors you have missed stay open, so nobody is left out in the cold.</p>
+    <p class="sub">One song behind each door, until Christmas Eve. Missed doors stay open.</p>
+    <details class="about">
+      <summary>About this calendar</summary>
+      <div class="aboutbody">
+        <p>One song behind each of twenty-four doors, from the first of December to Christmas Eve. Doors you have missed stay open, so nobody is left out in the cold.</p>
+        <p>Open a door to listen, save the days you love, or send a song on as a postcard. The arrow keys move between doors.</p>
+      </div>
+    </details>
     <p class="status" id="status" aria-live="polite"><span class="today" id="today"></span><span class="dots" id="dots" role="img"></span><span class="tally" id="tally"></span><span class="next" id="next"></span></p>
   </header>
   <div class="lights" aria-hidden="true"></div>
   <div class="garland" aria-hidden="true"></div>
   <main class="ornaments" id="ornaments"></main>
+  <section class="giftrow">
+    <button type="button" class="parcel locked" id="gift">
+      <span class="box" aria-hidden="true"><span class="bow"></span></span>
+      <span class="gcap" id="giftCap">A gift for Christmas Day</span>
+    </button>
+  </section>
   <section class="savedrow" id="savedRow" aria-labelledby="savedHead" hidden>
-    <h2 id="savedHead">Saved days</h2>
-    <div class="savedlist" id="savedList"></div>
+    <div class="lights thin" aria-hidden="true"></div>
+    <details class="savedbox" open>
+      <summary><h2 id="savedHead">Saved days <span id="savedCount"></span></h2></summary>
+      <div class="savedlist" id="savedList"></div>
+    </details>
   </section>
   <footer class="foot">
     <span class="key">Glowing: waiting for you. Steady: opened. Dim: opens on its day.</span>
@@ -234,6 +278,16 @@ body.houses .orn .chimney{position:absolute;top:-28%;right:14%;width:13%;height:
     <p class="acts"><button type="button" class="pill warmpill" id="bPlay">Play this one instead</button></p>
     <div class="links" id="bLinks"></div>
     <p class="acts"><button type="button" class="pill" id="bSave" aria-pressed="false">Save this day</button> <button type="button" class="pill" id="bCard">Send as postcard</button></p>
+  </div>
+</dialog>
+<dialog id="gdlg" aria-labelledby="gTitle">
+  <button class="close" id="gClose" aria-label="Close the gift">&times;</button>
+  <div class="sheet">
+    <p class="doorline">Christmas Day</p>
+    <h2 id="gTitle">The whole calendar, in one go</h2>
+    <p class="line">All twenty-four songs in door order, one after another. Merry Christmas.</p>
+    <div class="player" id="gPlayer"></div>
+    <ol class="tracklist" id="gTracks"></ol>
   </div>
 </dialog>
 <dialog id="cardDlg" aria-labelledby="pcTitle">
@@ -439,30 +493,42 @@ function draw(){
   var dots=$("dots");dots.innerHTML="";
   DOORS.forEach(function(d){var i=document.createElement("i");i.className=opened.indexOf(d.n)>=0?"open":(unlocked(d)?"avail":"");dots.appendChild(i)});
   dots.setAttribute("aria-label",n+" of 24 doors opened");
+  drawGift();
   drawSaved();
   tickNext();
 }
 
 /* The countdown to the next door, under the tally. A visit with ?d= pretends it is noon on that day. */
+function giftOpen(){return preview||clock().getDate()>=25||peekOn()}
+function untilText(ms){
+  var min=Math.max(1,Math.ceil(ms/60000)),h=Math.floor(min/60),m=min%60;
+  return h?h+" h"+(m?" "+m+" min":""):m+" min";
+}
 function nextLine(){
   if(preview)return"";
-  if(todayN>=24)return"Today is the last song. Merry Christmas.";
   var now=clock();
-  var at=new Date(now.getFullYear(),11,todayN+1,0,0,0);
-  var min=Math.max(1,Math.ceil((at-now)/60000)),h=Math.floor(min/60),m=min%60;
-  return"Song "+(todayN+1)+" opens in "+(h?h+" h"+(m?" "+m+" min":""):m+" min");
+  if(todayN<24)return"Song "+(todayN+1)+" opens in "+untilText(new Date(now.getFullYear(),11,todayN+1)-now);
+  if(giftOpen())return"Merry Christmas. The gift is open.";
+  return"The Christmas gift opens in "+untilText(new Date(now.getFullYear(),11,25)-now);
 }
 function tickNext(){var e=$("next");if(e)e.textContent=nextLine()}
-/* The page may stay open past midnight: check the day every 15 seconds and when the tab wakes, and
-   unlock the new door in place. Reloading would stop a song that is playing. */
+/* The page may stay open past midnight, so it checks the day once a minute, on the minute (midnight is a
+   minute boundary), and when the tab wakes, and unlocks the new door in place. Reloading would stop a
+   song that is playing. */
 function checkDay(){
-  var before=todayN,wasPreview=preview;
+  var before=todayN,wasPreview=preview,gift=giftOpen();
   setDay();
-  if(todayN===before&&preview===wasPreview){tickNext();return}
+  if(todayN===before&&preview===wasPreview&&giftOpen()===gift){tickNext();return}
   draw();
-  if(!preview&&todayN>before)toast("Song "+todayN+" is open");
+  if(preview)return;
+  if(todayN>before)toast("Song "+todayN+" is open");
+  else if(giftOpen()&&!gift)toast("The Christmas gift is open");
 }
-setInterval(checkDay,15000);
+function tick(){
+  checkDay();
+  var now=clock();
+  setTimeout(tick,60000-(now.getSeconds()*1000+now.getMilliseconds())+50);
+}
 document.addEventListener("visibilitychange",function(){if(!document.hidden)checkDay()});
 function toast(m){var e=$("toast");e.textContent=m;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove("on")},4000)}
 
@@ -493,10 +559,33 @@ function toggleSave(){
 }
 $("dSave").addEventListener("click",toggleSave);
 $("bSave").addEventListener("click",toggleSave);
+function drawGift(){
+  var on=giftOpen(),b=$("gift");
+  b.className="parcel "+(on?"open":"locked");
+  b.setAttribute("aria-label",on?"Christmas gift: the whole calendar in one go":"Christmas gift, opens on 25 December");
+  $("giftCap").textContent=on?"The whole calendar, in one go":"A gift for Christmas Day";
+}
+$("gift").addEventListener("click",function(){
+  if(!giftOpen()){toast("The gift opens on 25 December");return}
+  var ids=DOORS.filter(function(d){return d.yt}).map(function(d){return d.yt});
+  var f=document.createElement("iframe");
+  f.title="All twenty-four songs on YouTube";
+  f.allow="autoplay; encrypted-media; picture-in-picture";
+  f.allowFullscreen=true;
+  f.src="https://www.youtube-nocookie.com/embed/"+ids[0]+"?autoplay=1&playlist="+ids.slice(1).join(",");
+  $("gPlayer").innerHTML="";$("gPlayer").appendChild(f);
+  var list=$("gTracks");list.innerHTML="";
+  DOORS.forEach(function(d){var li=document.createElement("li");li.textContent=d.title+", "+d.artist;list.appendChild(li)});
+  $("gdlg").showModal();
+});
+$("gClose").addEventListener("click",function(){$("gdlg").close()});
+$("gdlg").addEventListener("click",function(e){if(e.target===this)this.close()});
+$("gdlg").addEventListener("close",function(){$("gPlayer").innerHTML="";$("gift").focus()});
 function drawSaved(){
   var host=$("savedList");host.innerHTML="";
   var days=DOORS.filter(function(d){return saved.indexOf(d.n)>=0&&unlocked(d)});
   $("savedRow").hidden=!days.length;
+  $("savedCount").textContent="("+days.length+")";
   days.forEach(function(d){
     var b=document.createElement("button");b.type="button";b.className="stile";
     b.setAttribute("aria-label","Saved day "+d.n+", "+d.title+" by "+d.artist);
@@ -696,7 +785,7 @@ function paint(ms){
   if(!reduce)requestAnimationFrame(paint);
 }
 addEventListener("resize",size);
-size();draw();if(!reduce)requestAnimationFrame(paint);else paint(0);
+size();draw();tick();if(!reduce)requestAnimationFrame(paint);else paint(0);
 
 /* Private visit counter: nothing is sent while TRACK_URL is empty. Point it at
    your own collector endpoint; only the page path is sent, no cookies, no IP. */
