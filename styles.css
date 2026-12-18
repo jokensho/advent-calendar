@@ -1,8 +1,7 @@
 /* 24 Songs, a single-song advent calendar: 24 ornaments hanging from a pine garland.
-   One song behind each door, December 1 to 24. Self-contained page: all CSS,
-   JS and data are inline. YouTube embeds need http, see the banner shown on
-   file://. Test hooks: ?d=2026-12-24 pretends today is that date, ?peek=1
-   opens every door. */
+   One song behind each door, December 1 to 24. YouTube embeds need http, see the banner
+   shown on file://. Test hooks: ?d=2026-12-24 pretends it is noon on that date, ?peek=1
+   opens every door and the Christmas gift. */
 *{box-sizing:border-box}
 :root{--bg1:#0a2019;--bg2:#0f2c22;--panel:#0f2c22;--snow:#f2eee3;--ink:#f2eee3;--dim:#b9c9bb;--amber:#ffc46b;--amberlit:#ffe3a1;--link:#ffd58f;--berry:#c95877}
 html{background:var(--bg1)}
